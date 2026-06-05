@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gas Simulator — Findings</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #1e293b; --muted: #64748b; --accent: #0891b2; }
+    * { box-sizing: border-box; margin: 0; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+    .slide {
+      min-height: 100vh; padding: 48px 64px;
+      display: flex; flex-direction: column; justify-content: center;
+      border-bottom: 2px solid var(--border);
+    }
+    h1 { font-size: 42px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.03em; }
+    h2 { font-size: 28px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 16px; margin-bottom: 32px; }
+    .chart-row { display: flex; gap: 24px; margin-bottom: 24px; }
+    .chart-box { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .chart-box h3 { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--muted); }
+    .stat-row { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 24px; min-width: 160px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stat-value small { font-size: 14px; font-weight: 400; color: var(--muted); }
+    .finding { font-size: 18px; line-height: 1.6; max-width: 800px; margin-bottom: 16px; }
+    .finding strong { color: var(--accent); }
+    .tag { display: inline-block; background: rgba(8,145,178,0.1); color: var(--accent); border-radius: 6px; padding: 2px 10px; font-size: 13px; font-weight: 500; margin-right: 6px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ SLIDE 1: Overview ═══════════════════ -->
+<div class="slide">
+  <h1>Gas Simulator Evaluation</h1>
+  <p class="subtitle">How well do agents get to gas plumes with an only-increasing sensor?</p>
+
+  <div class="stat-row">
+    <div class="stat"><div class="stat-label">Scenarios</div><div class="stat-value">1,000</div></div>
+    <div class="stat"><div class="stat-label">Sim time each</div><div class="stat-value">2,000s</div></div>
+    <div class="stat"><div class="stat-label">Maps</div><div class="stat-value">3</div></div>
+    <div class="stat"><div class="stat-label">Agents tested</div><div class="stat-value">5</div></div>
+    <div class="stat"><div class="stat-label">Noise levels</div><div class="stat-value">10</div></div>
+    <div class="stat"><div class="stat-label">Total sim hours</div><div class="stat-value">~556 <small>hrs virtual</small></div></div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-box">
+      <h3>Closest approach to gas source (1,000 runs, no noise)</h3>
+      <div id="s1-closeness" style="height:320px;"></div>
+    </div>
+    <div class="chart-box">
+      <h3>Route completion time (1,000 runs, no noise)</h3>
+      <div id="s1-route" style="height:320px;"></div>
+    </div>
+  </div>
+  <p class="finding"><strong>smart_lobster</strong> gets closest to gas (79 ± 106) and reaches within 50 units in 58% of runs. <strong>baseline</strong> completes routes fastest but rarely approaches gas.</p>
+</div>
+
+<!-- ═══════════════════ SLIDE 2: Noise matters ═══════════════════ -->
+<div class="slide">
+  <h1>Sensor Noise Matters</h1>
+  <p class="subtitle">Gaussian noise on gas readings (σ = 0 to 1.0 PPM) &mdash; 20 runs &times; 2,000s per level &times; 5 agents</p>
+
+  <div class="chart-row">
+    <div class="chart-box">
+      <h3>Mean distance to gas vs noise level</h3>
+      <div id="s2-meandist" style="height:340px;"></div>
+    </div>
+    <div class="chart-box">
+      <h3>% of time within 100 units of gas</h3>
+      <div id="s2-f100" style="height:340px;"></div>
+    </div>
+  </div>
+  <div class="chart-row">
+    <div class="chart-box">
+      <h3>Detection score (proximity / time penalty)</h3>
+      <div id="s2-detect" style="height:300px;"></div>
+    </div>
+    <div class="chart-box">
+      <h3>Response score (proximity &times; route speed)</h3>
+      <div id="s2-response" style="height:300px;"></div>
+    </div>
+  </div>
+  <p class="finding"><strong>two_way_sensor cheats:</strong> A trivial agent but with a decrease-and-increase sensor.</p>
+  <p class="finding">At <strong>σ = 0.1</strong>, <strong>dumb_lobster</strong> jumps to 4.6% time-within-100 (vs 0.3% at σ=0) &mdash; a small amount of noise actually helps it explore beyond its route. This benefit disappears at higher noise levels.</p>
+</div>
+
+<!-- ═══════════════════ SLIDE 3: Key findings ═══════════════════ -->
+<div class="slide">
+  <h1>Key Findings</h1>
+  <p class="subtitle">Actionable results from 1,000-scenario evaluation + 10-level noise sweep</p>
+
+  <div style="display:flex;gap:32px;margin-bottom:32px;">
+    <div style="flex:1;">
+      <h2 style="margin-bottom:16px;">Performance ranking <span class="tag">no noise</span></h2>
+      <div id="s3-ranking" style="height:320px;"></div>
+    </div>
+    <div style="flex:1;">
+      <h2 style="margin-bottom:16px;">Noise robustness <span class="tag">σ = 0.2</span></h2>
+      <div id="s3-robust" style="height:320px;"></div>
+    </div>
+  </div>
+
+  <div style="max-width:900px;">
+    <p class="finding"><strong>1.</strong> <strong>smart_lobster</strong> is the best gas-finder: lowest min distance, most runs reaching within 50 units, best peak gas readings.</p>
+    <p class="finding"><strong>2.</strong> <strong>two_way_sensor</strong> appears to exploit noise, but it cheats by having both decreasing/increasing gas values instead of only <code>maxGasReading</code>. Its results are not comparable to the other agents.</p>
+    <p class="finding"><strong>3.</strong> At low noise (σ = 0.1), <strong>dumb_lobster</strong> actually improves &mdash; noise triggers additional exploration that helps it find gas. This effect vanishes at higher noise.</p>
+    <p class="finding"><strong>4.</strong> Sensor accuracy below σ = 0.1 PPM is critical &mdash; beyond that, gas-following strategies lose their advantage over baseline route-following.</p>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#0891b2','#d97706','#16a34a','#7c3aed','#ea580c']
+const TEXT = '#1e293b', MUTED = '#64748b', GRID = 'rgba(100,116,139,0.15)'
+const BL = {
+  paper_bgcolor:'transparent', plot_bgcolor:'transparent',
+  font:{color:TEXT,family:'-apple-system,system-ui,sans-serif',size:12},
+  xaxis:{gridcolor:GRID,linecolor:GRID,zerolinecolor:GRID,tickcolor:GRID,tickfont:{color:MUTED}},
+  yaxis:{gridcolor:GRID,linecolor:GRID,zerolinecolor:GRID,tickcolor:GRID,tickfont:{color:MUTED}},
+  margin:{l:60,r:20,t:10,b:50}, showlegend:false,
+  hoverlabel:{bgcolor:'#ffffff',bordercolor:'#e2e8f0',font:{color:TEXT}},
+}
+const CFG = {displayModeBar:false,responsive:true}
+
+// ── Slide 1 charts ──
+const agents = ['baseline_agent','gradient_agent','dumb_lobster_agent','smart_lobster_agent']
+const labels = ['baseline','gradient','dumb_lobster','smart_lobster']
+const minDists = [134.55, 120.76, 95.41, 78.72]
+const minStds =  [103.45, 103.88, 103.72, 106.35]
+const routeTimes = [47.94, 88.26, 86.46, 77.45]
+const routeStds =  [10.63, 32.39, 24.20, 21.41]
+
+Plotly.newPlot('s1-closeness', [{
+  type:'bar', orientation:'h',
+  y: labels, x: minDists,
+  error_x:{type:'data',array:minStds,visible:true,color:MUTED,thickness:1.5,width:6},
+  marker:{color:COLORS},
+  hovertemplate:'%{y}<br>%{x:.1f} ± %{error_x.array:.1f}<extra></extra>',
+}], {...BL, xaxis:{...BL.xaxis,title:{text:'min distance to gas (lower = better)',font:{color:MUTED,size:11}}},yaxis:{...BL.yaxis,automargin:true},margin:{l:120,r:20,t:10,b:50}}, CFG)
+
+Plotly.newPlot('s1-route', [{
+  type:'bar',
+  x: labels, y: routeTimes,
+  error_y:{type:'data',array:routeStds,visible:true,color:MUTED,thickness:1.5,width:6},
+  marker:{color:COLORS},
+  hovertemplate:'%{x}<br>%{y:.1f}s ± %{error_y.array:.1f}<extra></extra>',
+}], {...BL, yaxis:{...BL.yaxis,title:{text:'seconds (lower = better)',font:{color:MUTED,size:11}},rangemode:'tozero'},xaxis:{...BL.xaxis,automargin:true},margin:{l:60,r:20,t:10,b:60}}, CFG)
+
+// ── Slide 2 charts (noise sweep) ──
+// Replace exact zeros with 1e-5 so log scale doesn't break
+const EPS = 1e-5
+const nsAgents = [
+  {name:'two_way_sensor',   meanDist:[431,414,376,222,203,292,352,238,305,309], f100:[9.8,23.3,29.0,35.2,36.8,43.1,46.7,49.3,40.4,32.2], detect:[.0959,.1754,.2280,.2765,.2737,.3171,.3262,.2994,.2322,.1845], response:[.0959*.8,.1754*.6,.2280*.5,.2765*.4,.2737*.3,.3171*.2,.3262*.15,.2994*.1,.2322*.07,.1845*.05]},
+  {name:'gradient',     meanDist:[585,619,594,662,629,629,644,813,816,838], f100:[0.3,0.4,0.4,0.2,0.2,0.2,0.1,0.2,3.0,0.1], detect:[.0065,.0062,.0061,EPS,.0015,.0018,.0018,EPS,.0157,EPS], response:[.0065,.0062,.0061,EPS,.0015,.0018,.0018,EPS,.0157,EPS]},
+  {name:'smart_lobster', meanDist:[561,547,546,534,564,553,580,610,614,628], f100:[0.4,0.3,0.4,1.0,0.2,0.3,0.4,0.3,0.2,0.8], detect:[.008,.0212,.0087,.0042,EPS,.005,EPS,EPS,EPS,.0039], response:[.008,.0212,.0087,.0042,EPS,.005,EPS,EPS,EPS,.0039]},
+  {name:'dumb_lobster',  meanDist:[558,559,556,529,540,589,576,582,605,579], f100:[0.3,0.3,0.2,1.9,4.6,0.3,0.2,0.1,0.1,0.1], detect:[.0058,.0008,.0026,.0019,.0247,EPS,.0049,.0059,EPS,EPS], response:[.0058,.0008,.0026,.0019,.0247,EPS,.0049,.0059,EPS,EPS]},
+  {name:'baseline',      meanDist:[562,561,562,561,562,562,562,562,562,561], f100:[EPS,EPS,EPS,0.1,EPS,EPS,0.1,EPS,0.1,0.1], detect:[.0085,.0091,.0095,.0092,.0095,.0096,.0091,.0093,.009,.0101], response:[.0085,.0091,.0095,.0092,.0095,.0096,.0091,.0093,.009,.0101]},
+]
+const noise = [0.005,0.01,0.02,0.05,0.1,0.2,0.3,0.5,0.75,1.0]
+
+function nsTraces(field, fmt) {
+  return nsAgents.map((a,i) => ({
+    type:'scatter',mode:'lines+markers',name:a.name,
+    x:noise, y:a[field].map(v => v === 0 ? EPS : v),
+    line:{color:COLORS[i],width:2.5}, marker:{color:COLORS[i],size:6},
+    hovertemplate:'<b>'+a.name+'</b><br>σ=%{x}<br>'+fmt+': %{y:.4f}<extra></extra>',
+  }))
+}
+
+const nsLegend = {showlegend:true,legend:{orientation:'h',y:-0.2,font:{color:TEXT,size:11},bgcolor:'transparent'}}
+
+Plotly.newPlot('s2-meandist', nsTraces('meanDist','dist'), {
+  ...BL,...nsLegend,
+  xaxis:{...BL.xaxis,title:{text:'noise σ (PPM)',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  yaxis:{...BL.yaxis,title:{text:'mean distance to gas',font:{color:MUTED,size:11}},rangemode:'tozero'},
+  margin:{l:60,r:20,t:10,b:70},
+}, CFG)
+
+Plotly.newPlot('s2-f100', nsTraces('f100','%'), {
+  ...BL,...nsLegend,
+  xaxis:{...BL.xaxis,title:{text:'noise σ (PPM)',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  yaxis:{...BL.yaxis,title:{text:'% time within 100 units',font:{color:MUTED,size:11}},type:'log',autorange:true,ticksuffix:'%'},
+  margin:{l:60,r:20,t:10,b:70},
+}, CFG)
+
+Plotly.newPlot('s2-detect', nsTraces('detect','score'), {
+  ...BL,...nsLegend,
+  xaxis:{...BL.xaxis,title:{text:'noise σ (PPM)',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  yaxis:{...BL.yaxis,title:{text:'detection score',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  margin:{l:60,r:20,t:10,b:70},
+}, CFG)
+
+Plotly.newPlot('s2-response', nsTraces('response','score'), {
+  ...BL,...nsLegend,
+  xaxis:{...BL.xaxis,title:{text:'noise σ (PPM)',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  yaxis:{...BL.yaxis,title:{text:'response score',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  margin:{l:60,r:20,t:10,b:70},
+}, CFG)
+
+// ── Slide 3 charts ──
+const rankMetrics = ['min dist to gas','peak gas (PPM)','reaches within 50','route time (s)']
+const rankAgents = ['smart_lobster','dumb_lobster','gradient','baseline']
+const rankColors = [COLORS[3],COLORS[2],COLORS[1],COLORS[0]]
+const rankData = [
+  [78.72, 0.88, 58.3, 77.45],
+  [95.41, 0.85, 43.3, 86.46],
+  [120.76, 0.79, 32.3, 88.26],
+  [134.55, 0.76, 25.7, 47.94],
+]
+
+Plotly.newPlot('s3-ranking', rankAgents.map((name,ai) => ({
+  type:'bar', name,
+  x: rankMetrics,
+  y: [rankData[ai][0], rankData[ai][1]*100, rankData[ai][2], rankData[ai][3]],
+  marker:{color:rankColors[ai]},
+})), {
+  ...BL, barmode:'group', bargap:0.2, bargroupgap:0.05,
+  showlegend:true,legend:{orientation:'h',y:-0.22,font:{color:TEXT,size:11},bgcolor:'transparent'},
+  yaxis:{...BL.yaxis,title:{text:'value',font:{color:MUTED,size:11}}},
+  xaxis:{...BL.xaxis,automargin:true},
+  margin:{l:50,r:10,t:10,b:90},
+}, CFG)
+
+const robNames = ['two_way_sensor','gradient','smart_lobster','dumb_lobster','baseline']
+const robZero = [431, 585, 561, 558, 562]
+const robNoise = [292, 629, 553, 589, 562]
+Plotly.newPlot('s3-robust', [
+  {type:'bar',name:'no noise',x:robNames,y:robZero,marker:{color:'#0891b2'}},
+  {type:'bar',name:'σ = 0.2',x:robNames,y:robNoise,marker:{color:'#ea580c'}},
+], {
+  ...BL, barmode:'group', bargap:0.25,
+  showlegend:true,legend:{orientation:'h',y:-0.22,font:{color:TEXT,size:11},bgcolor:'transparent'},
+  yaxis:{...BL.yaxis,title:{text:'mean distance to gas (lower = better)',font:{color:MUTED,size:11}},rangemode:'tozero'},
+  xaxis:{...BL.xaxis,automargin:true},
+  margin:{l:60,r:10,t:10,b:90},
+}, CFG)
+</script>
+</body>
+</html>

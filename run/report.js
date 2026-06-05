@@ -1012,6 +1012,15 @@ const HTML_TEMPLATE = `<!doctype html>
       })
     }
 
+    function noiseLogX(noise) { return noise === 0 ? 0.005 : noise }
+    const NOISE_XAXIS = {
+      type: 'log',
+      title: { text: 'gas noise std dev (PPM)', font: { color: MUTED, size: 12 } },
+      gridcolor: GRID, linecolor: GRID, zerolinecolor: GRID, tickcolor: GRID, tickfont: { color: MUTED },
+      tickvals: [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0],
+      ticktext: ['0', '0.01', '0.02', '0.05', '0.1', '0.2', '0.5', '1.0'],
+    }
+
     function noiseSweepChart() {
       if (!NOISE_SWEEP) return
       const section = document.getElementById('noise-sweep-section')
@@ -1022,7 +1031,7 @@ const HTML_TEMPLATE = `<!doctype html>
         ' · noise levels: ' + m.noiseLevels.join(', ')
 
       const traces = NOISE_SWEEP.agents.map((agent, i) => {
-        const xs = agent.data.map(d => d.noise)
+        const xs = agent.data.map(d => noiseLogX(d.noise))
         const ys = agent.data.map(d => d.meanDistMean)
         const errHi = agent.data.map(d => d.meanDistStd / Math.sqrt(d.agg.meanDistanceToGas.n))
         return {
@@ -1049,10 +1058,7 @@ const HTML_TEMPLATE = `<!doctype html>
         ...BASE_LAYOUT,
         showlegend: true,
         legend: { orientation: 'h', y: -0.18, font: { color: TEXT, size: 12 }, bgcolor: 'transparent' },
-        xaxis: {
-          ...BASE_LAYOUT.xaxis,
-          title: { text: 'gas noise std dev (PPM)', font: { color: MUTED, size: 12 } },
-        },
+        xaxis: NOISE_XAXIS,
         yaxis: {
           ...BASE_LAYOUT.yaxis,
           title: { text: 'mean distance to gas source (lower is better)', font: { color: MUTED, size: 12 } },
@@ -1068,7 +1074,7 @@ const HTML_TEMPLATE = `<!doctype html>
       document.getElementById('fraction-within-section').style.display = ''
 
       const traces = NOISE_SWEEP.agents.map((agent, i) => {
-        const xs = agent.data.map(d => d.noise)
+        const xs = agent.data.map(d => noiseLogX(d.noise))
         const ys = agent.data.map(d => d.fractionWithin100 ? d.fractionWithin100.mean * 100 : 0)
         const errs = agent.data.map(d => {
           if (!d.fractionWithin100) return 0
@@ -1098,10 +1104,7 @@ const HTML_TEMPLATE = `<!doctype html>
         ...BASE_LAYOUT,
         showlegend: true,
         legend: { orientation: 'h', y: -0.18, font: { color: TEXT, size: 12 }, bgcolor: 'transparent' },
-        xaxis: {
-          ...BASE_LAYOUT.xaxis,
-          title: { text: 'gas noise std dev (PPM)', font: { color: MUTED, size: 12 } },
-        },
+        xaxis: NOISE_XAXIS,
         yaxis: {
           ...BASE_LAYOUT.yaxis,
           title: { text: '% of time within 100 units of gas (higher = better)', font: { color: MUTED, size: 12 } },
@@ -1138,7 +1141,7 @@ const HTML_TEMPLATE = `<!doctype html>
       document.getElementById(sectionId).style.display = ''
 
       const traces = NOISE_SWEEP.agents.map((agent, i) => {
-        const xs = agent.data.map(d => d.noise)
+        const xs = agent.data.map(d => noiseLogX(d.noise))
         const scores = agent.data.map(d => computeCompositeFromAgg(d, timeKey))
         return {
           type: 'scatter',
@@ -1164,10 +1167,7 @@ const HTML_TEMPLATE = `<!doctype html>
         ...BASE_LAYOUT,
         showlegend: true,
         legend: { orientation: 'h', y: -0.18, font: { color: TEXT, size: 12 }, bgcolor: 'transparent' },
-        xaxis: {
-          ...BASE_LAYOUT.xaxis,
-          title: { text: 'gas noise std dev (PPM)', font: { color: MUTED, size: 12 } },
-        },
+        xaxis: NOISE_XAXIS,
         yaxis: {
           ...BASE_LAYOUT.yaxis,
           title: { text: yLabel, font: { color: MUTED, size: 12 } },
