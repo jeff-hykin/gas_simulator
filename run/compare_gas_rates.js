@@ -2,13 +2,13 @@
 
 import { fromFileUrl, join } from 'https://deno.land/std@0.224.0/path/mod.ts'
 import { parseArgs } from 'https://deno.land/std@0.224.0/cli/parse_args.ts'
-import { loadMaps, generateScenarios, runScenario, aggregate, mean, stddev } from './evaluate.js'
+import { loadMaps, generateScenarios, runScenario, aggregate, mean, stddev, getGitHash, writeRunRecording } from './evaluate.js'
 
 const REPO_ROOT = fromFileUrl(new URL('..', import.meta.url))
 
 const args = parseArgs(Deno.args, {
     string: ['seed', 'runs', 'seconds', 'out'],
-    boolean: ['verbose'],
+    boolean: ['verbose', 'record'],
     default: { runs: '60', seconds: '2000', seed: '42' },
 })
 
@@ -24,6 +24,7 @@ const maps = await loadMaps()
 console.error(`Loaded ${maps.length} maps: ${maps.map(m => m.name).join(', ')}`)
 
 const scenarios = generateScenarios({ maps, count: runs, seed })
+const gitHash = await getGitHash()
 
 const rates = ['gaussian', 'inverse_square']
 const allRuns = {}
@@ -37,12 +38,16 @@ for (const rate of rates) {
         gasPeak: 1,
         gasCircleRate: rate,
         verbose: args.verbose,
+        record: args.record,
     }
     const agentRuns = []
     for (let i = 0; i < scenarios.length; i++) {
         const s = scenarios[i]
         Deno.stderr.writeSync(new TextEncoder().encode(`  [${i + 1}/${scenarios.length}] ${s.mapName}... `))
         const r = runScenario({ agentModule, scenario: s, config })
+        if (config.record) {
+            await writeRunRecording({ testType: `compare_gas_rates/${rate}`, agentName: 'smart_lobster', runIndex: i, scenario: s, config, result: r, gitHash })
+        }
         agentRuns.push(r)
         const summary = r.crashed
             ? `CRASH: ${String(r.error).split('\n')[0]}\n`
@@ -109,6 +114,7 @@ function buildPaired(gaussianRuns, invSquareRuns) {
 const json = {
     meta: {
         timestamp: new Date().toISOString(),
+        gitHash,
         agent: 'smart_lobster',
         runs,
         seconds,

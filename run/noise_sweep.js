@@ -2,33 +2,30 @@
 
 import { parseArgs } from 'https://deno.land/std@0.224.0/cli/parse_args.ts'
 import { basename, fromFileUrl, join } from 'https://deno.land/std@0.224.0/path/mod.ts'
-import { loadMaps, generateScenarios, runScenario, aggregate, mean, stddev } from './evaluate.js'
+import { loadMaps, generateScenarios, runScenario, aggregate, mean, stddev, getGitHash, writeRunRecording } from './evaluate.js'
 
 const REPO_ROOT = fromFileUrl(new URL('..', import.meta.url))
 
 const NOISE_LEVELS = [0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0]
 
 // Composite metrics for first-responder scenarios.
-// Uses exponential time-discounting from search theory:
-//   score = proximity × exp(-t / τ)
-// proximity ∈ [0,1]: how close the agent got (1 = on source, 0 = at gasRadius or farther)
-// exp(-t/τ): penalizes slow detection; τ chosen so score halves at 1/4 of sim duration
+// Uses meanDistanceToGas (sustained proximity) instead of minDistanceToGas
+// to prevent random walkers from scoring well on a single lucky moment.
 function compositeScores(run, config) {
     const D = config.gasRadius
     const maxT = config.maxSeconds
     const tau = maxT / 4
 
-    const proximity = Math.max(0, 1 - run.minDistanceToGas / D)
+    const sustainedProximity = Math.max(0, 1 - run.meanDistanceToGas / D)
 
-    // Detection score: proximity with inverse-square time penalty
-    // score = proximity / (1 + (t₅₀/τ)²)  — harsh penalty for slow detection
+    // Detection score: sustained proximity with inverse-square time penalty
     const t50 = Number.isFinite(run.timeToFirstWithin50) ? run.timeToFirstWithin50 : maxT
-    const detectionScore = proximity / (1 + (t50 / tau) ** 2)
+    const detectionScore = sustainedProximity / (1 + (t50 / tau) ** 2)
 
-    // Response score: proximity discounted by route completion time (exponential)
+    // Response score: sustained proximity discounted by route completion time
     const tauExp = maxT / (4 * Math.LN2)
     const tRoute = Number.isFinite(run.timeToCompleteRoute) ? run.timeToCompleteRoute : maxT
-    const responseScore = proximity * Math.exp(-tRoute / tauExp)
+    const responseScore = sustainedProximity * Math.exp(-tRoute / tauExp)
 
     return { detectionScore, responseScore }
 }
@@ -36,7 +33,7 @@ function compositeScores(run, config) {
 async function main() {
     const args = parseArgs(Deno.args, {
         string: ['seed', 'runs', 'seconds', 'noise'],
-        boolean: ['verbose'],
+        boolean: ['verbose', 'record'],
         alias: { v: 'verbose' },
         default: { runs: '20', seconds: '2000', seed: '42' },
     })
@@ -65,6 +62,7 @@ async function main() {
     console.log(`${runs} runs × ${seconds}s per noise level\n`)
 
     const scenarios = generateScenarios({ maps, count: runs, seed })
+    const gitHash = await getGitHash()
 
     // results[agentIdx][noiseIdx] = aggregated stats
     const allResults = []
@@ -82,13 +80,19 @@ async function main() {
                 gasPeak: 1,
                 gasNoiseStdDev: noise,
                 verbose: args.verbose,
+                record: args.record,
             }
             const agentRuns = []
             const detectionScores = []
             const responseScores = []
-            for (const s of scenarios) {
+            for (let si = 0; si < scenarios.length; si++) {
+                const s = scenarios[si]
                 const r = runScenario({ agentModule: modules[a], scenario: s, config })
-                agentRuns.push(r)
+                if (config.record) {
+                    await writeRunRecording({ testType: `noise_sweep/noise_${noise.toFixed(3)}`, agentName: names[a], runIndex: si, scenario: s, config, result: r, gitHash })
+                }
+                const { timeline, ...rest } = r
+                agentRuns.push(rest)
                 if (!r.crashed) {
                     const cs = compositeScores(r, config)
                     detectionScores.push(cs.detectionScore)
@@ -102,13 +106,19 @@ async function main() {
                 minDistMean: agg.minDistanceToGas.mean,
                 minDistStd: agg.minDistanceToGas.std,
                 meanDistMean: agg.meanDistanceToGas.mean,
+                meanDistStd: agg.meanDistanceToGas.std,
+                finalDistMean: agg.finalDistanceToGas.mean,
+                finalDistStd: agg.finalDistanceToGas.std,
+                fractionWithin50: agg.fractionWithin50,
+                fractionWithin100: agg.fractionWithin100,
                 maxGasMean: agg.maxGasReading.mean,
                 timeWithin50: agg.timeToFirstWithin50.mean,
                 crashed: agg.crashed,
                 detectionScore: { mean: mean(detectionScores), std: stddev(detectionScores), n: detectionScores.length },
                 responseScore: { mean: mean(responseScores), std: stddev(responseScores), n: responseScores.length },
             })
-            console.log(`minDist=${agg.minDistanceToGas.mean.toFixed(1)} ± ${agg.minDistanceToGas.std.toFixed(1)}`)
+            const f100 = agg.fractionWithin100 ? (agg.fractionWithin100.mean * 100).toFixed(1) : '?'
+            console.log(`meanDist=${agg.meanDistanceToGas.mean.toFixed(1)} ± ${agg.meanDistanceToGas.std.toFixed(1)}  within100=${f100}%`)
         }
         allResults.push({ name: names[a], data: agentResults })
     }

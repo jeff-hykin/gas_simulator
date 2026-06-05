@@ -623,3 +623,8 @@ settings/home/.vuerc
 # Proofshot
 #
 proofshot-artifacts/
+
+#
+# Run recordings (large per-tick data)
+#
+logs/recordings/

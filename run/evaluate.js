@@ -247,7 +247,11 @@ function runScenario({ agentModule, scenario, config }) {
         let totalDistanceTraveled = 0
         let maxGasPpm = 0
         let timeToFirstWithin50 = NaN
+        let ticksWithin50 = 0
+        let ticksWithin100 = 0
         let prevX = robot.x, prevY = robot.y
+
+        const recording = config.record ? [] : null
 
         const maxLinearVelocity = 20
         const maxAngularVelocity = Math.PI
@@ -286,12 +290,26 @@ function runScenario({ agentModule, scenario, config }) {
             const d = vecDistance(robot, gasPosition)
             if (d < minDistance) minDistance = d
             sumDistanceToGas += d
+            if (d < 50) ticksWithin50++
+            if (d < 100) ticksWithin100++
             if (d < 50 && Number.isNaN(timeToFirstWithin50)) timeToFirstWithin50 = virtualTime
             const ddx = robot.x - prevX, ddy = robot.y - prevY
             totalDistanceTraveled += Math.hypot(ddx, ddy)
             prevX = robot.x
             prevY = robot.y
             tickCount++
+
+            if (recording) {
+                recording.push([
+                    +virtualTime.toFixed(3),
+                    +robot.x.toFixed(1),
+                    +robot.y.toFixed(1),
+                    +(robot.angle * Math.PI / 180).toFixed(3),
+                    +gas.toFixed(4),
+                    +noisyGas.toFixed(4),
+                    +d.toFixed(1),
+                ])
+            }
         }
 
         console.log = realLog
@@ -315,8 +333,11 @@ function runScenario({ agentModule, scenario, config }) {
                 const elapsed = Number.isFinite(timeToCompleteRoute) ? timeToCompleteRoute : config.maxSeconds
                 return elapsed > 0 ? (routeWaypointsHit / elapsed) * 60 : 0
             })(),
+            fractionWithin50: tickCount > 0 ? ticksWithin50 / tickCount : 0,
+            fractionWithin100: tickCount > 0 ? ticksWithin100 / tickCount : 0,
             timeToCompleteRoute,
             crashed: false,
+            timeline: recording,
         }
     } catch (err) {
         console.log = realLog
@@ -329,6 +350,8 @@ function runScenario({ agentModule, scenario, config }) {
             maxGasReading: NaN,
             totalDistanceTraveled: NaN,
             timeToFirstWithin50: NaN,
+            fractionWithin50: NaN,
+            fractionWithin100: NaN,
             routeCompletionFraction: NaN,
             routeWaypointsHit: NaN,
             routeWaypointsTotal: NaN,
@@ -367,6 +390,8 @@ function aggregate(runs) {
         'maxGasReading',
         'totalDistanceTraveled',
         'timeToFirstWithin50',
+        'fractionWithin50',
+        'fractionWithin100',
         'routeCompletionFraction',
         'routeWaypointsHit',
         'waypointsHitPerMinute',
@@ -482,7 +507,7 @@ function printTable({ results, runs, seconds, seed }) {
 async function main() {
     const args = parseArgs(Deno.args, {
         string: ['seed', 'runs', 'seconds'],
-        boolean: ['verbose'],
+        boolean: ['verbose', 'record'],
         alias: { v: 'verbose' },
         default: { runs: '20', seconds: '100', seed: '42' },
     })
@@ -507,12 +532,15 @@ async function main() {
 
     const scenarios = generateScenarios({ maps, count: runs, seed })
 
+    const gitHash = await getGitHash()
+
     const config = {
         decisionRate: 0.05,
         maxSeconds: seconds,
         gasRadius: 200,
         gasPeak: 1,
         verbose: args.verbose,
+        record: args.record,
     }
 
     const results = []
@@ -524,7 +552,11 @@ async function main() {
             const s = scenarios[i]
             Deno.stdout.writeSync(new TextEncoder().encode(`  [${i + 1}/${scenarios.length}] ${s.mapName}... `))
             const r = runScenario({ agentModule: modules[a], scenario: s, config })
-            agentRuns.push({ scenarioIndex: i, ...r })
+            if (config.record) {
+                await writeRunRecording({ testType: 'evaluate', agentName: names[a], runIndex: i, scenario: s, config, result: r, gitHash })
+            }
+            const { timeline, ...rest } = r
+            agentRuns.push({ scenarioIndex: i, ...rest })
             const summary = r.crashed
                 ? `CRASH: ${String(r.error).split('\n')[0]}\n`
                 : `minDist=${r.minDistanceToGas.toFixed(1)} route=${(r.routeCompletionFraction * 100).toFixed(0)}%${Number.isFinite(r.timeToCompleteRoute) ? ` done@${r.timeToCompleteRoute.toFixed(1)}s` : ''}\n`
@@ -577,6 +609,60 @@ async function writeMetricsJson(outPath, { results, scenarios, runs, seconds, se
     await Deno.writeTextFile(outPath, JSON.stringify(json, null, 2))
 }
 
-export { loadMaps, generateScenarios, runScenario, aggregate, mean, stddev }
+async function getGitHash() {
+    try {
+        const p = new Deno.Command('git', { args: ['rev-parse', '--short', 'HEAD'], cwd: REPO_ROOT, stdout: 'piped', stderr: 'null' })
+        const { stdout } = await p.output()
+        return new TextDecoder().decode(stdout).trim()
+    } catch { return 'unknown' }
+}
+
+async function writeRunRecording({ testType, agentName, runIndex, scenario, config, result, gitHash }) {
+    const dir = join(REPO_ROOT, 'logs', 'recordings', testType)
+    await Deno.mkdir(dir, { recursive: true })
+    const filename = `${agentName}_run${String(runIndex).padStart(3, '0')}.json`
+    const { timeline, routeHitTimes, routeAdvanceTimes, error, ...metrics } = result
+    const json = {
+        meta: {
+            gitHash,
+            timestamp: new Date().toISOString(),
+            testType,
+            agent: agentName,
+            runIndex,
+            config: {
+                decisionRate: config.decisionRate,
+                maxSeconds: config.maxSeconds,
+                gasRadius: config.gasRadius,
+                gasPeak: config.gasPeak,
+                gasCircleRate: config.gasCircleRate || 'gaussian',
+                xSkew: config.xSkew || 1,
+                gasNoiseStdDev: config.gasNoiseStdDev ?? 0,
+            },
+        },
+        scenario: {
+            mapName: scenario.mapName,
+            gasPosition: scenario.gasPosition,
+            start: scenario.start,
+            startAngleDeg: scenario.startAngleDeg,
+            routePoints: (scenario.mapData.routes?.[0]?.points) || [],
+            obstacles: (scenario.mapData.obstacles || []).map(o => ({ x: o.x, y: o.y, w: o.w, h: o.h, angle: o.angle })),
+            gasNodes: [{
+                x: scenario.gasPosition.x,
+                y: scenario.gasPosition.y,
+                radius: config.gasRadius,
+                peak: config.gasPeak,
+                gasCircleRate: config.gasCircleRate || 'gaussian',
+                xSkew: config.xSkew || 1,
+            }],
+        },
+        metrics,
+        timelineColumns: ['t', 'x', 'y', 'heading', 'trueGas', 'noisyGas', 'distToGas'],
+        timeline: timeline || [],
+    }
+    await Deno.writeTextFile(join(dir, filename), JSON.stringify(json))
+    return join(dir, filename)
+}
+
+export { loadMaps, generateScenarios, runScenario, aggregate, mean, stddev, getGitHash, writeRunRecording }
 
 if (import.meta.main) await main()
