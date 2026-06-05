@@ -271,18 +271,23 @@ const HTML_TEMPLATE = `<!doctype html>
         <div id="scatter-chart" style="height: 380px;"></div>
       </div>
       <div id="noise-sweep-section" class="chart-card chart-full" style="display:none;">
-        <h2>Sensor noise vs gas-finding accuracy</h2>
+        <h2>Sensor noise vs mean distance to gas (sustained proximity)</h2>
         <div id="noise-sweep-subtitle" class="legend-note"></div>
         <div id="noise-sweep-chart" style="height: 420px;"></div>
       </div>
+      <div id="fraction-within-section" class="chart-card chart-full" style="display:none;">
+        <h2>Fraction of time spent near gas source</h2>
+        <div class="legend-note">What % of the simulation was the agent within 100 units of a gas source? Direct measure of sustained proximity.</div>
+        <div id="fraction-within-chart" style="height: 380px;"></div>
+      </div>
       <div id="detection-score-section" class="chart-card chart-full" style="display:none;">
         <h2>Detection score — proximity with inverse-square time penalty</h2>
-        <div class="legend-note">score = max(0, 1 − d/D) / (1 + (t₅₀/τ)²) · higher = got close fast · τ = 25% of sim time</div>
+        <div class="legend-note">score = fractionWithin100 / (1 + (t₅₀/τ)²) · higher = stayed close + found fast · τ = 25% of sim time</div>
         <div id="detection-score-chart" style="height: 380px;"></div>
       </div>
       <div id="response-score-section" class="chart-card chart-full" style="display:none;">
         <h2>Response score — proximity × time discount (by route completion time)</h2>
-        <div class="legend-note">score = max(0, 1 − d/D) × exp(−t_route/τ) · higher = found gas while completing route quickly</div>
+        <div class="legend-note">score = fractionWithin100 × exp(−t_route/τ) · higher = stayed close while completing route quickly</div>
         <div id="response-score-chart" style="height: 380px;"></div>
       </div>
       <div id="gas-rate-section" class="chart-card chart-full" style="display:none;">
@@ -1018,8 +1023,8 @@ const HTML_TEMPLATE = `<!doctype html>
 
       const traces = NOISE_SWEEP.agents.map((agent, i) => {
         const xs = agent.data.map(d => d.noise)
-        const ys = agent.data.map(d => d.minDistMean)
-        const errHi = agent.data.map(d => d.minDistStd / Math.sqrt(d.agg.minDistanceToGas.n))
+        const ys = agent.data.map(d => d.meanDistMean)
+        const errHi = agent.data.map(d => d.meanDistStd / Math.sqrt(d.agg.meanDistanceToGas.n))
         return {
           type: 'scatter',
           mode: 'lines+markers',
@@ -1036,7 +1041,7 @@ const HTML_TEMPLATE = `<!doctype html>
           },
           line: { color: COLORS[i % COLORS.length], width: 2.5 },
           marker: { color: COLORS[i % COLORS.length], size: 7 },
-          hovertemplate: '<b>' + agent.name + '</b><br>noise σ=%{x}<br>min dist: %{y:.1f} ± %{error_y.array:.1f}<extra></extra>',
+          hovertemplate: '<b>' + agent.name + '</b><br>noise σ=%{x}<br>mean dist: %{y:.1f} ± %{error_y.array:.1f}<extra></extra>',
         }
       })
 
@@ -1050,7 +1055,7 @@ const HTML_TEMPLATE = `<!doctype html>
         },
         yaxis: {
           ...BASE_LAYOUT.yaxis,
-          title: { text: 'min distance to gas source (lower is better)', font: { color: MUTED, size: 12 } },
+          title: { text: 'mean distance to gas source (lower is better)', font: { color: MUTED, size: 12 } },
           rangemode: 'tozero',
         },
         margin: { l: 70, r: 20, t: 10, b: 60 },
@@ -1058,34 +1063,73 @@ const HTML_TEMPLATE = `<!doctype html>
       Plotly.newPlot('noise-sweep-chart', traces, layout, PLOTLY_CONFIG)
     }
 
+    function fractionWithinChart() {
+      if (!NOISE_SWEEP) return
+      document.getElementById('fraction-within-section').style.display = ''
+
+      const traces = NOISE_SWEEP.agents.map((agent, i) => {
+        const xs = agent.data.map(d => d.noise)
+        const ys = agent.data.map(d => d.fractionWithin100 ? d.fractionWithin100.mean * 100 : 0)
+        const errs = agent.data.map(d => {
+          if (!d.fractionWithin100) return 0
+          return (d.fractionWithin100.std || 0) / Math.sqrt(d.fractionWithin100.n || 1) * 100
+        })
+        return {
+          type: 'scatter',
+          mode: 'lines+markers',
+          name: agent.name,
+          x: xs,
+          y: ys,
+          error_y: {
+            type: 'data',
+            array: errs,
+            visible: true,
+            color: COLORS[i % COLORS.length],
+            thickness: 1.5,
+            width: 4,
+          },
+          line: { color: COLORS[i % COLORS.length], width: 2.5 },
+          marker: { color: COLORS[i % COLORS.length], size: 7 },
+          hovertemplate: '<b>' + agent.name + '</b><br>noise σ=%{x}<br>within 100: %{y:.1f}%<extra></extra>',
+        }
+      })
+
+      const layout = {
+        ...BASE_LAYOUT,
+        showlegend: true,
+        legend: { orientation: 'h', y: -0.18, font: { color: TEXT, size: 12 }, bgcolor: 'transparent' },
+        xaxis: {
+          ...BASE_LAYOUT.xaxis,
+          title: { text: 'gas noise std dev (PPM)', font: { color: MUTED, size: 12 } },
+        },
+        yaxis: {
+          ...BASE_LAYOUT.yaxis,
+          title: { text: '% of time within 100 units of gas (higher = better)', font: { color: MUTED, size: 12 } },
+          type: 'log',
+          autorange: true,
+          ticksuffix: '%',
+        },
+        margin: { l: 70, r: 20, t: 10, b: 60 },
+      }
+      Plotly.newPlot('fraction-within-chart', traces, layout, PLOTLY_CONFIG)
+    }
+
     function computeCompositeFromAgg(dataPoint, timeKey) {
       const m = NOISE_SWEEP.meta
-      const D = 200  // gasRadius
       const maxT = m.seconds
       const tau = maxT / 4
 
-      const distAgg = dataPoint.agg.minDistanceToGas
+      const f100 = dataPoint.fractionWithin100
+      if (!f100) return { mean: 0, se: 0 }
+
+      const proximity = f100.mean
       const timeAgg = dataPoint.agg[timeKey]
-      if (!distAgg || !timeAgg) return { mean: 0, se: 0 }
-
-      // If we have per-run composite scores, prefer those
-      if (dataPoint.detectionScore && timeKey === 'timeToFirstWithin50') {
-        return { mean: dataPoint.detectionScore.mean, se: dataPoint.detectionScore.std / Math.sqrt(dataPoint.detectionScore.n || 1) }
-      }
-      if (dataPoint.responseScore && timeKey === 'timeToCompleteRoute') {
-        return { mean: dataPoint.responseScore.mean, se: dataPoint.responseScore.std / Math.sqrt(dataPoint.responseScore.n || 1) }
-      }
-
-      // Fallback: approximate from aggregated means
-      const proximity = Math.max(0, 1 - distAgg.mean / D)
-      const t = Number.isFinite(timeAgg.mean) ? timeAgg.mean : maxT
+      const t = (timeAgg && Number.isFinite(timeAgg.mean)) ? timeAgg.mean : maxT
       if (timeKey === 'timeToFirstWithin50') {
-        // Inverse-square time penalty
-        return { mean: proximity / (1 + (t / tau) ** 2), se: 0 }
+        return { mean: proximity / (1 + (t / tau) ** 2), se: f100.std ? f100.std / Math.sqrt(f100.n || 1) : 0 }
       } else {
-        // Exponential discount for route completion
         const tauExp = maxT / (4 * Math.LN2)
-        return { mean: proximity * Math.exp(-t / tauExp), se: 0 }
+        return { mean: proximity * Math.exp(-t / tauExp), se: f100.std ? f100.std / Math.sqrt(f100.n || 1) : 0 }
       }
     }
 
@@ -1127,7 +1171,8 @@ const HTML_TEMPLATE = `<!doctype html>
         yaxis: {
           ...BASE_LAYOUT.yaxis,
           title: { text: yLabel, font: { color: MUTED, size: 12 } },
-          rangemode: 'tozero',
+          type: 'log',
+          autorange: true,
         },
         margin: { l: 70, r: 20, t: 10, b: 60 },
       }
@@ -1258,6 +1303,7 @@ const HTML_TEMPLATE = `<!doctype html>
     routeChart()
     scatterChart()
     noiseSweepChart()
+    fractionWithinChart()
     noiseCompositeChart('timeToFirstWithin50', 'detection-score-chart', 'detection-score-section', 'detection score (higher = got close fast)')
     noiseCompositeChart('timeToCompleteRoute', 'response-score-chart', 'response-score-section', 'response score (higher = found gas + completed route fast)')
     gasRateChart()

@@ -3,6 +3,7 @@ import { createMapSystem, deserializeMap } from './main/systems/map.js';
 import { createSimulator } from './main/systems/simulator.js';
 import { createPubSub } from './main/tooling/pubsub.js';
 import gradientAgent from './main/agents/neo/gradient_agent.js';
+import greedyGasAgent from './main/agents/neo/greedy_gas_agent.js';
 import dumbLobsterAgent from './main/agents/neo/dumb_lobster_agent.js';
 import smartLobsterAgent from './main/agents/neo/smart_lobster_agent.js';
 import mediocreLobsterAgent from './main/agents/neo/mediocre_lobster_agent.js';
@@ -13,9 +14,10 @@ const AGENT_OPTIONS = [
   { label: 'mediocre_lobster', agent: mediocreLobsterAgent },
   { label: 'dumb_lobster',     agent: dumbLobsterAgent },
   { label: 'gradient',         agent: gradientAgent },
+  { label: 'greedy_gas',       agent: greedyGasAgent },
   { label: 'baseline',         agent: baselineAgent },
 ];
-let selectedGasAgent = AGENT_OPTIONS[0].agent;
+let selectedGasAgent = AGENT_OPTIONS.find(o => o.label === 'greedy_gas')?.agent || AGENT_OPTIONS[0].agent;
 
 const canvasSys = createCanvasSystem({ width: window.innerWidth, height: window.innerHeight });
 window.addEventListener('resize', () => {
@@ -551,6 +553,7 @@ for (const { label } of AGENT_OPTIONS) {
   opt.textContent = label;
   agentSelect.append(opt);
 }
+agentSelect.value = 'greedy_gas';
 agentSelect.addEventListener('change', () => {
   const chosen = AGENT_OPTIONS.find((o) => o.label === agentSelect.value);
   if (!chosen) return;
@@ -612,11 +615,11 @@ noiseLabel.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:6
 noiseLabel.textContent = 'Sensor noise σ: ';
 const noiseInput = document.createElement('input');
 noiseInput.type = 'number';
-noiseInput.value = '0.2';
+noiseInput.value = '0.3';
 noiseInput.min = '0';
 noiseInput.step = '0.05';
 noiseInput.style.cssText = 'width:60px;background:#333;color:#fff;border:1px solid #555;border-radius:4px;padding:2px 6px';
-agentConfig.gasNoiseStdDev = 0.2;
+agentConfig.gasNoiseStdDev = 0.3;
 noiseInput.addEventListener('change', () => {
   agentConfig.gasNoiseStdDev = Math.max(0, parseFloat(noiseInput.value) || 0);
 });
@@ -656,7 +659,7 @@ drawer.append(sim.gasReadout);
 document.body.append(gearBtn, drawer);
 
 // ── Load default map on startup ───────────────────────────────────────
-let defaultMap = './maps/chemical_plant.yaml';
+let defaultMap = './maps/debug_s6.yaml';
 fetch(defaultMap)
   .then((response) => response.text())
   .then((yamlText) => {
