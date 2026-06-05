@@ -109,9 +109,8 @@
 
   <div style="max-width:900px;">
     <p class="finding"><strong>1.</strong> <strong>smart_lobster</strong> is the best gas-finder: lowest min distance, most runs reaching within 50 units, best peak gas readings.</p>
-    <p class="finding"><strong>2.</strong> <strong>two_way_sensor</strong> appears to exploit noise, but it cheats by having both decreasing/increasing gas values instead of only <code>maxGasReading</code>. Its results are not comparable to the other agents.</p>
-    <p class="finding"><strong>3.</strong> At low noise (σ = 0.1), <strong>dumb_lobster</strong> actually improves &mdash; noise triggers additional exploration that helps it find gas. This effect vanishes at higher noise.</p>
-    <p class="finding"><strong>4.</strong> Sensor accuracy below σ = 0.1 PPM is critical &mdash; beyond that, gas-following strategies lose their advantage over baseline route-following.</p>
+    <p class="finding"><strong>2.</strong> At low noise (σ = 0.1), <strong>dumb_lobster</strong> actually improves &mdash; noise triggers additional exploration that helps it find gas. This effect vanishes at higher noise.</p>
+    <p class="finding"><strong>3.</strong> Sensor accuracy below σ = 0.1 PPM is critical &mdash; beyond that, gas-following strategies lose their advantage over baseline route-following.</p>
   </div>
 </div>
 
@@ -177,34 +176,34 @@ const nsLegend = {showlegend:true,legend:{orientation:'h',y:-0.2,font:{color:TEX
 
 Plotly.newPlot('s2-meandist', nsTraces('meanDist','dist'), {
   ...BL,...nsLegend,
-  xaxis:{...BL.xaxis,title:{text:'noise σ (PPM)',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  xaxis:{...BL.xaxis,title:{text:'noise σ',font:{color:MUTED,size:11}},type:'log',autorange:true},
   yaxis:{...BL.yaxis,title:{text:'mean distance to gas',font:{color:MUTED,size:11}},rangemode:'tozero'},
   margin:{l:60,r:20,t:10,b:70},
 }, CFG)
 
 Plotly.newPlot('s2-f100', nsTraces('f100','%'), {
   ...BL,...nsLegend,
-  xaxis:{...BL.xaxis,title:{text:'noise σ (PPM)',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  xaxis:{...BL.xaxis,title:{text:'noise σ',font:{color:MUTED,size:11}},type:'log',autorange:true},
   yaxis:{...BL.yaxis,title:{text:'% time within 100 units',font:{color:MUTED,size:11}},type:'log',autorange:true,ticksuffix:'%'},
   margin:{l:60,r:20,t:10,b:70},
 }, CFG)
 
 Plotly.newPlot('s2-detect', nsTraces('detect','score'), {
   ...BL,...nsLegend,
-  xaxis:{...BL.xaxis,title:{text:'noise σ (PPM)',font:{color:MUTED,size:11}},type:'log',autorange:true},
-  yaxis:{...BL.yaxis,title:{text:'detection score',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  xaxis:{...BL.xaxis,title:{text:'noise σ',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  yaxis:{...BL.yaxis,title:{text:'detection score',font:{color:MUTED,size:11}},rangemode:'tozero'},
   margin:{l:60,r:20,t:10,b:70},
 }, CFG)
 
 Plotly.newPlot('s2-response', nsTraces('response','score'), {
   ...BL,...nsLegend,
-  xaxis:{...BL.xaxis,title:{text:'noise σ (PPM)',font:{color:MUTED,size:11}},type:'log',autorange:true},
-  yaxis:{...BL.yaxis,title:{text:'response score',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  xaxis:{...BL.xaxis,title:{text:'noise σ',font:{color:MUTED,size:11}},type:'log',autorange:true},
+  yaxis:{...BL.yaxis,title:{text:'response score',font:{color:MUTED,size:11}},rangemode:'tozero'},
   margin:{l:60,r:20,t:10,b:70},
 }, CFG)
 
 // ── Slide 3 charts ──
-const rankMetrics = ['min dist to gas','peak gas (PPM)','reaches within 50','route time (s)']
+const rankMetrics = ['min dist to gas','peak gas reading','reaches within 50','route time (s)']
 const rankAgents = ['smart_lobster','dumb_lobster','gradient','baseline']
 const rankColors = [COLORS[3],COLORS[2],COLORS[1],COLORS[0]]
 const rankData = [
