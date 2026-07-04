@@ -271,7 +271,7 @@ const HTML_TEMPLATE = `<!doctype html>
         <div id="scatter-chart" style="height: 380px;"></div>
       </div>
       <div id="noise-sweep-section" class="chart-card chart-full" style="display:none;">
-        <h2>Sensor noise vs mean distance to gas (sustained proximity)</h2>
+        <h2>Sensor noise vs min distance to gas</h2>
         <div id="noise-sweep-subtitle" class="legend-note"></div>
         <div id="noise-sweep-chart" style="height: 420px;"></div>
       </div>
@@ -1032,8 +1032,8 @@ const HTML_TEMPLATE = `<!doctype html>
 
       const traces = NOISE_SWEEP.agents.map((agent, i) => {
         const xs = agent.data.map(d => noiseLogX(d.noise))
-        const ys = agent.data.map(d => d.meanDistMean)
-        const errHi = agent.data.map(d => d.meanDistStd / Math.sqrt(d.agg.meanDistanceToGas.n))
+        const ys = agent.data.map(d => d.minDistMean)
+        const errHi = agent.data.map(d => d.minDistStd / Math.sqrt(d.agg.minDistanceToGas.n))
         return {
           type: 'scatter',
           mode: 'lines+markers',
@@ -1050,7 +1050,7 @@ const HTML_TEMPLATE = `<!doctype html>
           },
           line: { color: COLORS[i % COLORS.length], width: 2.5 },
           marker: { color: COLORS[i % COLORS.length], size: 7 },
-          hovertemplate: '<b>' + agent.name + '</b><br>noise σ=%{x}<br>mean dist: %{y:.1f} ± %{error_y.array:.1f}<extra></extra>',
+          hovertemplate: '<b>' + agent.name + '</b><br>noise σ=%{x}<br>min dist: %{y:.1f} ± %{error_y.array:.1f}<extra></extra>',
         }
       })
 
@@ -1061,7 +1061,7 @@ const HTML_TEMPLATE = `<!doctype html>
         xaxis: NOISE_XAXIS,
         yaxis: {
           ...BASE_LAYOUT.yaxis,
-          title: { text: 'mean distance to gas source (lower is better)', font: { color: MUTED, size: 12 } },
+          title: { text: 'min distance to gas source (lower is better)', font: { color: MUTED, size: 12 } },
           rangemode: 'tozero',
         },
         margin: { l: 70, r: 20, t: 10, b: 60 },

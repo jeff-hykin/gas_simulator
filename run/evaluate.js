@@ -242,6 +242,7 @@ function runScenario({ agentModule, scenario, config }) {
 
         // Metrics accumulators
         let minDistance = vecDistance(robot, gasPosition)
+        let timeToMinDistance = 0
         let sumDistanceToGas = 0
         let tickCount = 0
         let totalDistanceTraveled = 0
@@ -288,7 +289,10 @@ function runScenario({ agentModule, scenario, config }) {
 
             // Sample metrics
             const d = vecDistance(robot, gasPosition)
-            if (d < minDistance) minDistance = d
+            if (d < minDistance) {
+                minDistance = d
+                timeToMinDistance = virtualTime
+            }
             sumDistanceToGas += d
             if (d < 50) ticksWithin50++
             if (d < 100) ticksWithin100++
@@ -317,6 +321,7 @@ function runScenario({ agentModule, scenario, config }) {
 
         return {
             minDistanceToGas: minDistance,
+            timeToMinDistance,
             finalDistanceToGas: vecDistance(robot, gasPosition),
             meanDistanceToGas: sumDistanceToGas / Math.max(1, tickCount),
             maxGasReading: maxGasPpm,
@@ -345,6 +350,7 @@ function runScenario({ agentModule, scenario, config }) {
         crashError = err
         return {
             minDistanceToGas: NaN,
+            timeToMinDistance: NaN,
             finalDistanceToGas: NaN,
             meanDistanceToGas: NaN,
             maxGasReading: NaN,
@@ -385,6 +391,7 @@ function countDefined(values) {
 function aggregate(runs) {
     const keys = [
         'minDistanceToGas',
+        'timeToMinDistance',
         'finalDistanceToGas',
         'meanDistanceToGas',
         'maxGasReading',
