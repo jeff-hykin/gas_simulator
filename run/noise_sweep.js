@@ -32,10 +32,10 @@ function compositeScores(run, config) {
 
 async function main() {
     const args = parseArgs(Deno.args, {
-        string: ['seed', 'runs', 'seconds', 'noise'],
-        boolean: ['verbose', 'record'],
+        string: ['seed', 'runs', 'seconds', 'noise', 'output'],
+        boolean: ['verbose', 'record', 'two-way'],
         alias: { v: 'verbose' },
-        default: { runs: '20', seconds: '2000', seed: '42' },
+        default: { runs: '20', seconds: '2000', seed: '42', output: 'noise_sweep' },
     })
     const positional = args._.map(String)
     if (positional.length < 1) {
@@ -81,6 +81,7 @@ async function main() {
                 gasNoiseStdDev: noise,
                 verbose: args.verbose,
                 record: args.record,
+                twoWaySensor: args['two-way'],
             }
             const agentRuns = []
             const detectionScores = []
@@ -139,13 +140,13 @@ async function main() {
     }
 
     // Generate HTML chart
-    const htmlPath = join(REPO_ROOT, 'logs', 'noise_sweep.html')
+    const htmlPath = join(REPO_ROOT, 'logs', `${args.output}.html`)
     await Deno.mkdir(join(REPO_ROOT, 'logs'), { recursive: true })
     await Deno.writeTextFile(htmlPath, generateHtml(allResults, noiseLevels, { runs, seconds, seed }))
     console.log(`\nChart written to ${htmlPath}`)
 
     // Also write raw JSON
-    const jsonPath = join(REPO_ROOT, 'logs', 'noise_sweep.json')
+    const jsonPath = join(REPO_ROOT, 'logs', `${args.output}.json`)
     await Deno.writeTextFile(jsonPath, JSON.stringify({ meta: { runs, seconds, seed, noiseLevels }, agents: allResults }, null, 2))
     console.log(`Data written to ${jsonPath}`)
 }

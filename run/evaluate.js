@@ -148,7 +148,13 @@ function runScenario({ agentModule, scenario, config }) {
     // Bridges (mirror simulator.startAgentLoop)
     pubsub.subscribe('odom', (data) => pubsub.publish('position', data))
     pubsub.subscribe('gas_reading', (data) => pubsub.publish('gasReading', data.ppm))
-    pubsub.subscribe('max_gas_reading', (data) => pubsub.publish('maxGasReading', data.ppm))
+    if (config.twoWaySensor) {
+        // Two-way sensor: feed the raw instantaneous reading (can rise AND fall) to
+        // maxGasReading consumers instead of the ratcheting one-way running max.
+        pubsub.subscribe('gas_reading', (data) => pubsub.publish('maxGasReading', data.ppm))
+    } else {
+        pubsub.subscribe('max_gas_reading', (data) => pubsub.publish('maxGasReading', data.ppm))
+    }
     pubsub.subscribe('route_update', (data) => pubsub.publish('routeUpdate', data))
 
     // Movement sink
