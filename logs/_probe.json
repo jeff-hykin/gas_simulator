@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "runs": 5,
+    "seconds": 2000,
+    "seed": 42,
+    "noiseLevels": [
+      0
+    ]
+  },
+  "agents": [
+    {
+      "name": "greedy_gas_agent",
+      "data": [
+        {
+          "noise": 0,
+          "agg": {
+            "minDistanceToGas": {
+              "mean": 139.94434024103595,
+              "std": 97.75319028415777,
+              "n": 5,
+              "total": 5
+            },
+            "timeToMinDistance": {
+              "mean": 28.02999999999984,
+              "std": 20.716738401591734,
+              "n": 5,
+              "total": 5
+            },
+            "finalDistanceToGas": {
+              "mean": 511.6598464462492,
+              "std": 97.07648237167199,
+              "n": 5,
+              "total": 5
+            },
+            "meanDistanceToGas": {
+              "mean": 504.8972842083152,
+              "std": 88.61890018687727,
+              "n": 5,
+              "total": 5
+            },
+            "maxGasReading": {
+              "mean": 0.7376206037398745,
+              "std": 0.2242686472628721,
+              "n": 5,
+              "total": 5
+            },
+            "totalDistanceTraveled": {
+              "mean": 3794.4,
+              "std": 1417.520476042586,
+              "n": 5,
+              "total": 5
+            },
+            "timeToFirstWithin50": {
+              "mean": 23.850000000000204,
+              "std": 0,
+              "n": 1,
+              "total": 5
+            },
+            "fractionWithin50": {
+              "mean": 0.00023500000000000002,
+              "std": 0.0005254759747124506,
+              "n": 5,
+              "total": 5
+            },
+            "fractionWithin100": {
+              "mean": 0.001605,
+              "std": 0.0022147516790827814,
+              "n": 5,
+              "total": 5
+            },
+            "routeCompletionFraction": {
+              "mean": 1,
+              "std": 0,
+              "n": 5,
+              "total": 5
+            },
+            "routeWaypointsHit": {
+              "mean": 4.6,
+              "std": 1.6733200530681511,
+              "n": 5,
+              "total": 5
+            },
+            "waypointsHitPerMinute": {
+              "mean": 3.887977123298351,
+              "std": 2.878590562747431,
+              "n": 5,
+              "total": 5
+            },
+            "timeToCompleteRoute": {
+              "mean": 101.11999999999982,
+              "std": 54.57290536521046,
+              "n": 5,
+              "total": 5
+            },
+            "crashed": 0
+          },
+          "minDistMean": 139.94434024103595,
+          "minDistStd": 97.75319028415777,
+          "meanDistMean": 504.8972842083152,
+          "meanDistStd": 88.61890018687727,
+          "finalDistMean": 511.6598464462492,
+          "finalDistStd": 97.07648237167199,
+          "fractionWithin50": {
+            "mean": 0.00023500000000000002,
+            "std": 0.0005254759747124506,
+            "n": 5,
+            "total": 5
+          },
+          "fractionWithin100": {
+            "mean": 0.001605,
+            "std": 0.0022147516790827814,
+            "n": 5,
+            "total": 5
+          },
+          "maxGasMean": 0.7376206037398745,
+          "timeWithin50": 23.850000000000204,
+          "crashed": 0,
+          "detectionScore": {
+            "mean": 0,
+            "std": 0,
+            "n": 5
+          },
+          "responseScore": {
+            "mean": 0,
+            "std": 0,
+            "n": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "greedy_gas_agent_tuned",
+      "data": [
+        {
+          "noise": 0,
+          "agg": {
+            "minDistanceToGas": {
+              "mean": 0.06975332312842947,
+              "std": 0.025114799480649482,
+              "n": 5,
+              "total": 5
+            },
+            "timeToMinDistance": {
+              "mean": 1292.2799999993665,
+              "std": 530.914337016339,
+              "n": 5,
+              "total": 5
+            },
+            "finalDistanceToGas": {
+              "mean": 8.879589403589083,
+              "std": 3.5142946288471153,
+              "n": 5,
+              "total": 5
+            },
+            "meanDistanceToGas": {
+              "mean": 52.7083233336039,
+              "std": 20.57939135086722,
+              "n": 5,
+              "total": 5
+            },
+            "maxGasReading": {
+              "mean": 0.9999999328733953,
+              "std": 3.9998362642357714e-8,
+              "n": 5,
+              "total": 5
+            },
+            "totalDistanceTraveled": {
+              "mean": 112146,
+              "std": 2922.2356167838348,
+              "n": 5,
+              "total": 5
+            },
+            "timeToFirstWithin50": {
+              "mean": 53.499999999999055,
+              "std": 26.28576135477009,
+              "n": 5,
+              "total": 5
+            },
+            "fractionWithin50": {
+              "mean": 0.68243,
+              "std": 0.17579411732905056,
+              "n": 5,
+              "total": 5
+            },
+            "fractionWithin100": {
+              "mean": 0.8599650000000001,
+              "std": 0.07406583557889562,
+              "n": 5,
+              "total": 5
+            },
+            "routeCompletionFraction": {
+              "mean": 1,
+              "std": 0,
+              "n": 5,
+              "total": 5
+            },
+            "routeWaypointsHit": {
+              "mean": 3.8,
+              "std": 2.16794833886788,
+              "n": 5,
+              "total": 5
+            },
+            "waypointsHitPerMinute": {
+              "mean": 1.6222608672900105,
+              "std": 2.863672067894996,
+              "n": 5,
+              "total": 5
+            },
+            "timeToCompleteRoute": {
+              "mean": 628.9399999998188,
+              "std": 515.915183678183,
+              "n": 5,
+              "total": 5
+            },
+            "crashed": 0
+          },
+          "minDistMean": 0.06975332312842947,
+          "minDistStd": 0.025114799480649482,
+          "meanDistMean": 52.7083233336039,
+          "meanDistStd": 20.57939135086722,
+          "finalDistMean": 8.879589403589083,
+          "finalDistStd": 3.5142946288471153,
+          "fractionWithin50": {
+            "mean": 0.68243,
+            "std": 0.17579411732905056,
+            "n": 5,
+            "total": 5
+          },
+          "fractionWithin100": {
+            "mean": 0.8599650000000001,
+            "std": 0.07406583557889562,
+            "n": 5,
+            "total": 5
+          },
+          "maxGasMean": 0.9999999328733953,
+          "timeWithin50": 53.499999999999055,
+          "crashed": 0,
+          "detectionScore": {
+            "mean": 0.7263078520184563,
+            "std": 0.09868392872048976,
+            "n": 5
+          },
+          "responseScore": {
+            "mean": 0.39009225084177906,
+            "std": 0.2725021276745402,
+            "n": 5
+          }
+        }
+      ]
+    }
+  ]
+}
