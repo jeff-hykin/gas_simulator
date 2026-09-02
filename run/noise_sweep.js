@@ -101,11 +101,18 @@ async function main() {
                 }
             }
             const agg = aggregate(agentRuns)
+            const minDistances = agentRuns.map(r => r.minDistanceToGas).filter(Number.isFinite).sort((a, b) => a - b)
+            const middle = Math.floor(minDistances.length / 2)
             agentResults.push({
                 noise,
                 agg,
                 minDistMean: agg.minDistanceToGas.mean,
                 minDistStd: agg.minDistanceToGas.std,
+                minDistMedian: minDistances.length === 0 ? NaN
+                    : minDistances.length % 2 ? minDistances[middle]
+                    : (minDistances[middle - 1] + minDistances[middle]) / 2,
+                foundRate: agentRuns.filter(r => r.minDistanceToGas < 50).length / Math.max(1, agentRuns.length),
+                engagementRate: agg.everEngaged.mean,
                 meanDistMean: agg.meanDistanceToGas.mean,
                 meanDistStd: agg.meanDistanceToGas.std,
                 finalDistMean: agg.finalDistanceToGas.mean,

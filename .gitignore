@@ -628,3 +628,8 @@ proofshot-artifacts/
 # Run recordings (large per-tick data)
 #
 logs/recordings/
+
+#
+# Per-run metric curves (large)
+#
+logs/*_curves.jsonl

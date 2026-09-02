@@ -107,19 +107,37 @@ function generateScenarios({ maps, count, seed }) {
         }
 
         const startAngleDeg = rng() * 360
+        const runSeed = Math.floor(rng() * 4294967296)
+
         scenarios.push({
             mapName: map.name,
             mapData: map.data,
             gasPosition,
             start,
             startAngleDeg,
+            runSeed,
         })
     }
     return scenarios
 }
 
 // ── Headless simulation ─────────────────────────────────────────────
-function runScenario({ agentModule, scenario, config }) {
+// The agents, the local planner and the sensor-noise model all draw from
+// Math.random directly, so seeding the scenario alone left individual runs
+// irreproducible. Swapping Math.random for a per-scenario seeded stream covers
+// every one of those call sites without changing the agent interface, and gives
+// each agent the identical stream on a given scenario so comparisons stay paired.
+function runScenario(options) {
+    const originalRandom = Math.random
+    Math.random = mulberry32(options.scenario.runSeed ?? 0)
+    try {
+        return simulateScenario(options)
+    } finally {
+        Math.random = originalRandom
+    }
+}
+
+function simulateScenario({ agentModule, scenario, config }) {
     const { mapData, gasPosition, start, startAngleDeg } = scenario
     const obstacles = mapData.obstacles || []
     const routePoints = (mapData.routes?.[0]?.points) || []
@@ -178,8 +196,26 @@ function runScenario({ agentModule, scenario, config }) {
     let routeDoneRecorded = false
     let timeToCompleteRoute = NaN
     const routeAdvanceTimes = []
+
+    // Gas-follow engagement tracking. All gas agents publish logJson.mode, which is
+    // "routeFollow" / "gasFollow" / "gasFollow-*". A run where mode never becomes
+    // gasFollow means the agent never picked up a scent, so it is a pure
+    // route-follower for that run and belongs in a separate population from runs
+    // where it actually chased something.
+    let inGasFollow = false
+    let gasFollowEpisodes = 0
+    let timeToFirstEngage = NaN
+
     pubsub.subscribe('logJson', (data) => {
         if (!data) return
+        if (typeof data.mode === 'string') {
+            const nowFollowing = data.mode.startsWith('gasFollow')
+            if (nowFollowing && !inGasFollow) {
+                gasFollowEpisodes++
+                if (Number.isNaN(timeToFirstEngage)) timeToFirstEngage = virtualTime
+            }
+            inGasFollow = nowFollowing
+        }
         if (typeof data.waypoint === 'string') {
             const m = data.waypoint.match(/^(\d+)\/(\d+)$/)
             if (m) {
@@ -231,7 +267,7 @@ function runScenario({ agentModule, scenario, config }) {
     let crashError = null
     try {
         // Connect agent under test
-        const agent = agentModule.default.create({})
+        const agent = agentModule.default.create(config.agentConfig ?? {})
         connectNeoAgent(pubsub, agent, getTime)
 
         // Connect local planner (same default threshold as simulator.js)
@@ -253,28 +289,68 @@ function runScenario({ agentModule, scenario, config }) {
         let tickCount = 0
         let totalDistanceTraveled = 0
         let maxGasPpm = 0
+        let timeOfMaxGas = 0
         let timeToFirstWithin50 = NaN
         let ticksWithin50 = 0
         let ticksWithin100 = 0
         let prevX = robot.x, prevY = robot.y
+        const startDistanceToGas = vecDistance(robot, gasPosition)
+        let timeInGasFollow = 0
+        let distanceInGasFollow = 0
+        let totalTurning = 0
 
         const recording = config.record ? [] : null
+
+        // Monotone step functions. Best-so-far distance and running-max gas only ever
+        // move one way, so storing the breakpoints reproduces the whole run exactly for
+        // any question of the form "by time T, how close / how much gas". That makes
+        // time-budget and time-to-threshold metrics recomputable without re-simulating.
+        const curves = config.curves ? { minDist: [], maxGas: [] } : null
+        // Ground coverage. Cell side is the robot's diagonal, the smallest square that
+        // still contains the robot at any heading, so an occupied cell is never shared.
+        // Storing the first time each cell was entered (rather than a final count) leaves
+        // scoring, decay and time budgets entirely to post-processing.
+        const coverageCellSize = config.coverageCellSize ?? Math.hypot(robot.w, robot.h)
+        const visitedCells = config.curves ? new Map() : null
+        const distStep = 0.5
+        const gasStep = 0.002
+        let lastCurveDist = Infinity
+        let lastCurveGas = -Infinity
+        if (curves) {
+            curves.minDist.push([0, +minDistance.toFixed(1)])
+            lastCurveDist = minDistance
+        }
 
         const maxLinearVelocity = 20
         const maxAngularVelocity = Math.PI
         const dt = config.decisionRate
         const maxTicks = Math.ceil(config.maxSeconds / dt)
 
+        // Gas sample scheduling: 0 = sample every tick; >0 = seconds between samples
+        // (models a slow sensor — agents receive no new reading between samples).
+        const gasSampleInterval = config.gasSampleInterval ?? 0
+        let nextGasSampleTime = 0
+
         for (let tick = 0; tick < maxTicks; tick++) {
             virtualTime += dt
 
             // Publish gas readings (mirror simulator tick order: gas first, then time+odom)
-            const gas = maxGasAt(robot, gasNodes)
-            const noiseStdDev = config.gasNoiseStdDev ?? 0
-            const noisyGas = Math.max(0, gas + gaussianNoise(noiseStdDev))
-            pubsub.publish('gas_reading', { ppm: noisyGas })
-            maxGasPpm = Math.max(maxGasPpm, noisyGas)
-            pubsub.publish('max_gas_reading', { ppm: maxGasPpm })
+            if (gasSampleInterval <= 0 || virtualTime >= nextGasSampleTime) {
+                const gas = maxGasAt(robot, gasNodes)
+                const noiseStdDev = config.gasNoiseStdDev ?? 0
+                const noisyGas = Math.max(0, gas + gaussianNoise(noiseStdDev))
+                pubsub.publish('gas_reading', { ppm: noisyGas })
+                if (noisyGas > maxGasPpm) {
+                    maxGasPpm = noisyGas
+                    timeOfMaxGas = virtualTime
+                }
+                pubsub.publish('max_gas_reading', { ppm: maxGasPpm })
+                if (curves && maxGasPpm >= lastCurveGas + gasStep) {
+                    curves.maxGas.push([+virtualTime.toFixed(2), +maxGasPpm.toFixed(4)])
+                    lastCurveGas = maxGasPpm
+                }
+                if (gasSampleInterval > 0) nextGasSampleTime = virtualTime + gasSampleInterval
+            }
 
             pubsub.publish('time', { virtualTime })
             pubsub.publish('odom', {
@@ -289,6 +365,7 @@ function runScenario({ agentModule, scenario, config }) {
                 const ang = Math.max(-maxAngularVelocity, Math.min(movementPending.angularVelocity ?? 0, maxAngularVelocity))
                 const angularDeg = ang * (180 / Math.PI)
                 robot.angle = (robot.angle + angularDeg + 360) % 360
+                totalTurning += Math.abs(angularDeg)
                 moveWithAvoidance(robot, lin, obstacles)
                 movementPending = null
             }
@@ -298,13 +375,26 @@ function runScenario({ agentModule, scenario, config }) {
             if (d < minDistance) {
                 minDistance = d
                 timeToMinDistance = virtualTime
+                if (curves && d <= lastCurveDist - distStep) {
+                    curves.minDist.push([+virtualTime.toFixed(2), +d.toFixed(1)])
+                    lastCurveDist = d
+                }
+            }
+            if (visitedCells) {
+                const cellKey = `${Math.floor(robot.x / coverageCellSize)},${Math.floor(robot.y / coverageCellSize)}`
+                if (!visitedCells.has(cellKey)) visitedCells.set(cellKey, virtualTime)
             }
             sumDistanceToGas += d
             if (d < 50) ticksWithin50++
             if (d < 100) ticksWithin100++
             if (d < 50 && Number.isNaN(timeToFirstWithin50)) timeToFirstWithin50 = virtualTime
             const ddx = robot.x - prevX, ddy = robot.y - prevY
-            totalDistanceTraveled += Math.hypot(ddx, ddy)
+            const stepDistance = Math.hypot(ddx, ddy)
+            totalDistanceTraveled += stepDistance
+            if (inGasFollow) {
+                timeInGasFollow += dt
+                distanceInGasFollow += stepDistance
+            }
             prevX = robot.x
             prevY = robot.y
             tickCount++
@@ -325,13 +415,34 @@ function runScenario({ agentModule, scenario, config }) {
         console.log = realLog
         console.warn = realWarn
 
+        // The quantized curves can miss the true extreme by up to one step, so pin the
+        // exact endpoints. Aggregate metrics must match the curve-derived ones at T=max.
+        if (curves) {
+            if (minDistance < lastCurveDist) curves.minDist.push([+timeToMinDistance.toFixed(2), +minDistance.toFixed(1)])
+            if (maxGasPpm > lastCurveGas) curves.maxGas.push([+timeOfMaxGas.toFixed(2), +maxGasPpm.toFixed(4)])
+            curves.cellSize = coverageCellSize
+            curves.cells = [...visitedCells].map(([key, t]) => {
+                const [cx, cy] = key.split(',')
+                return [+cx, +cy, +t.toFixed(2)]
+            })
+        }
+
         return {
+            curves,
             minDistanceToGas: minDistance,
+            cellsVisited: visitedCells ? visitedCells.size : NaN,
             timeToMinDistance,
+            startDistanceToGas,
             finalDistanceToGas: vecDistance(robot, gasPosition),
             meanDistanceToGas: sumDistanceToGas / Math.max(1, tickCount),
             maxGasReading: maxGasPpm,
             totalDistanceTraveled,
+            totalTurning,
+            everEngaged: gasFollowEpisodes > 0 ? 1 : 0,
+            gasFollowEpisodes,
+            timeInGasFollow,
+            distanceInGasFollow,
+            timeToFirstEngage,
             timeToFirstWithin50,
             routeCompletionFraction: routePoints.length > 0
                 ? (Number.isFinite(timeToCompleteRoute) ? 1 : Math.max(0, maxWaypointActive - 1) / routePoints.length)
@@ -357,10 +468,17 @@ function runScenario({ agentModule, scenario, config }) {
         return {
             minDistanceToGas: NaN,
             timeToMinDistance: NaN,
+            startDistanceToGas: NaN,
             finalDistanceToGas: NaN,
             meanDistanceToGas: NaN,
             maxGasReading: NaN,
             totalDistanceTraveled: NaN,
+            totalTurning: NaN,
+            everEngaged: NaN,
+            gasFollowEpisodes: NaN,
+            timeInGasFollow: NaN,
+            distanceInGasFollow: NaN,
+            timeToFirstEngage: NaN,
             timeToFirstWithin50: NaN,
             fractionWithin50: NaN,
             fractionWithin100: NaN,
@@ -398,10 +516,17 @@ function aggregate(runs) {
     const keys = [
         'minDistanceToGas',
         'timeToMinDistance',
+        'startDistanceToGas',
         'finalDistanceToGas',
         'meanDistanceToGas',
         'maxGasReading',
         'totalDistanceTraveled',
+        'totalTurning',
+        'everEngaged',
+        'gasFollowEpisodes',
+        'timeInGasFollow',
+        'distanceInGasFollow',
+        'timeToFirstEngage',
         'timeToFirstWithin50',
         'fractionWithin50',
         'fractionWithin100',
@@ -426,7 +551,11 @@ function aggregate(runs) {
 
 // ── Table output ────────────────────────────────────────────────────
 const METRIC_DEFS = [
+    { key: 'startDistanceToGas',    label: 'start distance to gas',     lowerIsBetter: null,  fmt: 'fixed1' },
     { key: 'minDistanceToGas',      label: 'min distance to gas',       lowerIsBetter: true,  fmt: 'fixed1' },
+    { key: 'everEngaged',           label: 'engaged (found a scent)',   lowerIsBetter: false, fmt: 'pct' },
+    { key: 'timeInGasFollow',       label: 'time spent gas-following',  lowerIsBetter: null,  fmt: 'fixed0' },
+    { key: 'distanceInGasFollow',   label: 'distance gas-following',    lowerIsBetter: null,  fmt: 'fixed0' },
     { key: 'finalDistanceToGas',    label: 'final distance to gas',     lowerIsBetter: true,  fmt: 'fixed1' },
     { key: 'meanDistanceToGas',     label: 'mean distance to gas',      lowerIsBetter: true,  fmt: 'fixed1' },
     { key: 'maxGasReading',         label: 'peak gas reading (ppm)',    lowerIsBetter: false, fmt: 'fixed3' },
@@ -519,10 +648,10 @@ function printTable({ results, runs, seconds, seed }) {
 // ── Main ────────────────────────────────────────────────────────────
 async function main() {
     const args = parseArgs(Deno.args, {
-        string: ['seed', 'runs', 'seconds'],
-        boolean: ['verbose', 'record'],
+        string: ['seed', 'runs', 'seconds', 'output'],
+        boolean: ['verbose', 'record', 'curves'],
         alias: { v: 'verbose' },
-        default: { runs: '20', seconds: '100', seed: '42' },
+        default: { runs: '20', seconds: '100', seed: '42', output: 'metrics' },
     })
     const positional = args._.map(String)
     if (positional.length < 2) {
@@ -554,6 +683,14 @@ async function main() {
         gasPeak: 1,
         verbose: args.verbose,
         record: args.record,
+        curves: args.curves,
+    }
+
+    const curvesPath = join(REPO_ROOT, 'logs', `${args.output}_curves.jsonl`)
+    let curvesFile = null
+    if (args.curves) {
+        await Deno.mkdir(join(REPO_ROOT, 'logs'), { recursive: true })
+        curvesFile = await Deno.open(curvesPath, { write: true, create: true, truncate: true })
     }
 
     const results = []
@@ -568,7 +705,11 @@ async function main() {
             if (config.record) {
                 await writeRunRecording({ testType: 'evaluate', agentName: names[a], runIndex: i, scenario: s, config, result: r, gitHash })
             }
-            const { timeline, ...rest } = r
+            const { timeline, curves, ...rest } = r
+            if (curvesFile && curves) {
+                const line = JSON.stringify({ agent: names[a], scenarioIndex: i, ...curves }) + '\n'
+                await curvesFile.write(new TextEncoder().encode(line))
+            }
             agentRuns.push({ scenarioIndex: i, ...rest })
             const summary = r.crashed
                 ? `CRASH: ${String(r.error).split('\n')[0]}\n`
@@ -578,9 +719,14 @@ async function main() {
         results.push({ name: names[a], path: absPaths[a], runs: agentRuns, agg: aggregate(agentRuns) })
     }
 
+    if (curvesFile) {
+        curvesFile.close()
+        console.log(`Wrote ${curvesPath}`)
+    }
+
     printTable({ results, runs, seconds, seed })
 
-    const metricsPath = join(REPO_ROOT, 'logs', 'metrics.json')
+    const metricsPath = join(REPO_ROOT, 'logs', `${args.output}.json`)
     await writeMetricsJson(metricsPath, { results, scenarios, runs, seconds, seed, config })
     console.log(`Wrote ${metricsPath}`)
 }
@@ -593,6 +739,7 @@ async function writeMetricsJson(outPath, { results, scenarios, runs, seconds, se
         gasPosition: s.gasPosition,
         start: s.start,
         startAngleDeg: s.startAngleDeg,
+        runSeed: s.runSeed,
     }))
     const agentsJson = results.map(r => ({
         name: r.name,
@@ -610,6 +757,7 @@ async function writeMetricsJson(outPath, { results, scenarios, runs, seconds, se
             runs,
             seconds,
             seed,
+            seededAgents: scenarios.every(s => Number.isFinite(s.runSeed)),
             config: {
                 decisionRate: config.decisionRate,
                 gasRadius: config.gasRadius,
@@ -634,7 +782,7 @@ async function writeRunRecording({ testType, agentName, runIndex, scenario, conf
     const dir = join(REPO_ROOT, 'logs', 'recordings', testType)
     await Deno.mkdir(dir, { recursive: true })
     const filename = `${agentName}_run${String(runIndex).padStart(3, '0')}.json`
-    const { timeline, routeHitTimes, routeAdvanceTimes, error, ...metrics } = result
+    const { timeline, curves, routeHitTimes, routeAdvanceTimes, error, ...metrics } = result
     const json = {
         meta: {
             gitHash,
