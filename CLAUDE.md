@@ -23,7 +23,7 @@
    - Agents react: subscribe to channels, compute, publish outputs.
    - Simulator receives `movement` commands, updates robot with obstacle avoidance.
    - Canvas re-renders.
-4. Gas sensing: `ppm = peak * exp(-d^2 / 2r^2)` summed over all gas nodes, optional Gaussian noise.
+4. Gas sensing: `ppm = peak * exp(-d^2 / 2r^2)`, taking the **max** over all gas nodes (`maxGasAt`), optional Gaussian noise.
 
 ## Pub/Sub Channels
 
