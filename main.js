@@ -12,7 +12,7 @@ import baselineAgent from './main/agents/neo/baseline_agent.js';
 const AGENT_OPTIONS = [
   { label: 'smart_lobster',    agent: smartLobsterAgent },
   { label: 'mediocre_lobster', agent: mediocreLobsterAgent },
-  { label: 'dumb_lobster',     agent: dumbLobsterAgent },
+  { label: 'naive_lobster',    agent: dumbLobsterAgent },
   { label: 'gradient',         agent: gradientAgent },
   { label: 'greedy_gas',       agent: greedyGasAgent },
   { label: 'baseline',         agent: baselineAgent },

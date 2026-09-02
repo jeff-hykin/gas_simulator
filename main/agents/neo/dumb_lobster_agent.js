@@ -134,7 +134,7 @@ function create({
             state.lastTriggeredMaxGas = state.maxGasReading
             // start heading in current robot direction
             state.currentHeading = (position != null && position.heading != null) ? position.heading : 0
-            console.log(`[DUMB_LOBSTER] → gasFollow maxGas=${state.maxGasReading.toFixed(4)} lastTrigger=${state.lastTriggeredMaxGas.toFixed(4)}`)
+            console.log(`[NAIVE_LOBSTER] → gasFollow maxGas=${state.maxGasReading.toFixed(4)} lastTrigger=${state.lastTriggeredMaxGas.toFixed(4)}`)
             outputs.toast = { message: `Gas detected — following gradient (${state.maxGasReading.toFixed(2)} PPM)`, type: "success" }
         }
 
@@ -156,7 +156,7 @@ function create({
                     }
                     const direction = Math.random() < 0.5 ? -1 : 1
                     state.currentHeading = state.currentHeading + direction * turnAngle
-                    console.log(`[DUMB_LOBSTER] jiggle ${direction > 0 ? '+' : '-'}${(turnAngle * 180 / Math.PI).toFixed(0)}° heading=${(state.currentHeading * 180 / Math.PI).toFixed(1)}°`)
+                    console.log(`[NAIVE_LOBSTER] jiggle ${direction > 0 ? '+' : '-'}${(turnAngle * 180 / Math.PI).toFixed(0)}° heading=${(state.currentHeading * 180 / Math.PI).toFixed(1)}°`)
                 }
                 const wp = {
                     x: position.x + Math.cos(state.currentHeading) * stepDistance,
@@ -178,7 +178,7 @@ function create({
                 state.prevSample = 0
                 state.currentSample = 0
                 state.lastTriggeredMaxGas = state.maxGasReading || state.lastTriggeredMaxGas
-                console.log(`[DUMB_LOBSTER] → routeFollow (countdown done) lastTrigger now=${(state.lastTriggeredMaxGas||0).toFixed(4)}`)
+                console.log(`[NAIVE_LOBSTER] → routeFollow (countdown done) lastTrigger now=${(state.lastTriggeredMaxGas||0).toFixed(4)}`)
                 outputs.toast = { message: "Resuming route", type: "info" }
                 outputs.visualizePoints = [
                     ...(outputs.visualizePoints || []),
