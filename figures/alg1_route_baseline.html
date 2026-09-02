@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<body><div class="figure algorithm">
+
+<div class="alg-title">Algorithm 1 &nbsp;<span class="alg-name">Route-Following Baseline</span></div>
+<div class="alg-rule-top"></div>
+
+<div class="alg-req"><span class="kw">Require:</span> route <span class="var">W</span> = &#10216;<span class="var">w</span><sub>1</sub>, &hellip;, <span class="var">w</span><sub>M</sub>&#10217;; pose <span class="var">p</span> = (<span class="var">x</span>, <span class="var">y</span>, <span class="var">&theta;</span>); tick period <span class="num">&Delta;t = 0.05</span> s</div>
+<div class="alg-req"><span class="kw">Ensure:</span> one motion command (<span class="var">v</span>, <span class="var">&omega;</span>) per tick</div>
+
+<div class="alg-rule-mid"></div>
+<ol class="alg-lines">
+  <li><span class="var">i</span> &larr; 1, <span class="var">published</span> &larr; &empty;</li>
+  <li><span class="kw">for</span> each decision tick <span class="kw">do</span></li>
+  <li class="i1"><span class="kw">if</span> <span class="var">i</span> &gt; <span class="var">M</span> <span class="kw">then return</span> stop &nbsp;&nbsp;<span class="cmt">route exhausted</span></li>
+  <li class="i1"><span class="kw">if</span> <span class="var">published</span> &ne; <span class="var">w<sub>i</sub></span> <span class="kw">then</span> &nbsp;&nbsp;<span class="cmt">newly active waypoint</span></li>
+  <li class="i2"><span class="var">published</span> &larr; <span class="var">w<sub>i</sub></span>, &nbsp; <span class="var">t</span><sub>0</sub> &larr; <span class="var">t</span>, &nbsp; <span class="var">d</span><sub>0</sub> &larr; &Vert;<span class="var">p</span> &minus; <span class="var">w<sub>i</sub></span>&Vert;, &nbsp; <span class="var">n</span> &larr; 0</li>
+  <li class="i1"><span class="var">n</span> &larr; <span class="var">n</span> + 1</li>
+  <li class="i1"><span class="var">&rho;</span> &larr; (<span class="var">d</span><sub>0</sub> &minus; &Vert;<span class="var">p</span> &minus; <span class="var">w<sub>i</sub></span>&Vert;) / (<span class="var">t</span> &minus; <span class="var">t</span><sub>0</sub>) &nbsp;&nbsp;<span class="cmt">closing speed, map units per second</span></li>
+  <li class="i1"><span class="kw">if</span> <span class="var">t</span> &minus; <span class="var">t</span><sub>0</sub> &gt; <span class="num">0.5</span> <span class="kw">and</span> <span class="var">&rho;</span> &lt; <span class="num">10</span> <span class="kw">and</span> <span class="var">n</span> &ge; <span class="num">40</span> <span class="kw">then</span></li>
+  <li class="i2"><span class="var">i</span> &larr; <span class="var">i</span> + 1, &nbsp;<span class="var">published</span> &larr; &empty;; &nbsp;<span class="kw">continue</span> &nbsp;&nbsp;<span class="cmt">skip a waypoint it cannot approach</span></li>
+  <li class="i1"><span class="kw">if</span> &Vert;<span class="var">p</span> &minus; <span class="var">w<sub>i</sub></span>&Vert; &lt; <span class="num">10</span> <span class="kw">then</span> &nbsp;&nbsp;<span class="cmt">waypoint physically reached</span></li>
+  <li class="i2"><span class="var">i</span> &larr; <span class="var">i</span> + 1, &nbsp;<span class="var">published</span> &larr; &empty;; &nbsp;<span class="kw">continue</span></li>
+  <li class="i1"><span class="kw">return</span> M<span style="font-variant:small-caps">ove</span>T<span style="font-variant:small-caps">oward</span>(<span class="var">w<sub>i</sub></span>)</li>
+</ol>
+
+<div class="alg-rule-mid"></div>
+<div class="alg-sub">Shared motion layer &mdash; used unchanged by Algorithms 2, 3 and 4.</div>
+<ol class="alg-lines" start="13" style="counter-reset: alg 12">
+  <li><span class="kw">function</span> M<span style="font-variant:small-caps">ove</span>T<span style="font-variant:small-caps">oward</span>(<span class="var">w</span>)</li>
+  <li class="i1">push (<span class="var">t</span>, <span class="var">p</span>) onto buffer <span class="var">B</span>; keep the <span class="num">10</span> most recent</li>
+  <li class="i1"><span class="kw">if</span> &Vert;<span class="var">B</span><sub>first</sub> &minus; <span class="var">w</span>&Vert; &minus; &Vert;<span class="var">B</span><sub>last</sub> &minus; <span class="var">w</span>&Vert; &ge; <span class="num">0.1</span> <span class="kw">then</span> reset stuck timer &nbsp;&nbsp;<span class="cmt">making headway</span></li>
+  <li class="i1"><span class="kw">if</span> stuck timer has run <span class="num">3</span> s <span class="kw">and</span> <span class="var">mode</span> &ne; random <span class="kw">then</span></li>
+  <li class="i2"><span class="var">mode</span> &larr; random, &nbsp;<span class="var">&phi;</span> &larr; <span class="var">U</span>(0, 2&pi;), &nbsp;<span class="var">anchor</span> &larr; <span class="var">p</span>, &nbsp;reset stuck timer</li>
+  <li class="i1"><span class="kw">if</span> <span class="var">mode</span> = random <span class="kw">then</span></li>
+  <li class="i2"><span class="kw">if</span> &Vert;<span class="var">p</span> &minus; <span class="var">anchor</span>&Vert; &gt; <span class="num">45</span> <span class="kw">then</span> <span class="var">mode</span> &larr; greedy &nbsp;&nbsp;<span class="cmt">escaped the obstacle</span></li>
+  <li class="i2"><span class="kw">else if</span> stuck timer has run <span class="num">3</span> s <span class="kw">then</span> <span class="var">&phi;</span> &larr; <span class="var">U</span>(0, 2&pi;), reset stuck timer</li>
+  <li class="i1"><span class="kw">if</span> <span class="var">mode</span> = greedy <span class="kw">then</span> <span class="var">&phi;</span> &larr; atan2(<span class="var">w<sub>y</sub></span> &minus; <span class="var">y</span>, &nbsp;<span class="var">w<sub>x</sub></span> &minus; <span class="var">x</span>)</li>
+  <li class="i1"><span class="var">&omega;</span> &larr; sign(<span class="var">&phi;</span> &minus; <span class="var">&theta;</span>) &middot; min(|<span class="var">&phi;</span> &minus; <span class="var">&theta;</span>| &middot; <span class="num">0.5</span>, &nbsp;<span class="num">0.5</span>) &nbsp;&nbsp;<span class="cmt">radians per tick</span></li>
+  <li class="i1"><span class="kw">return</span> (<span class="var">v</span> = <span class="num">3</span> map units per tick, &nbsp;<span class="var">&omega;</span>)</li>
+</ol>
+<div class="alg-rule-bottom"></div>
+
+<div class="caption"><b>Algorithm 1.</b> The route-following baseline carries a gas sensor but never acts on it, so it isolates how much of a run&rsquo;s closest approach is explained by the planned route alone. Two escape hatches keep it from deadlocking: it abandons a waypoint it has failed to close on at <span class="num">10</span> map units per second (line 8), and the motion layer breaks contact with an obstacle by driving a random heading for up to <span class="num">45</span> map units (lines 16&ndash;20).</div>
+
+</div></body></html>

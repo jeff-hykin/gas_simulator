@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<body><div class="figure algorithm">
+
+<div class="alg-title">Algorithm 3 &nbsp;<span class="alg-name">Naive Lobster</span></div>
+<div class="alg-rule-top"></div>
+
+<div class="alg-req"><span class="kw">Require:</span> route <span class="var">W</span>; pose <span class="var">p</span> = (<span class="var">x</span>, <span class="var">y</span>, <span class="var">&theta;</span>); ratcheted reading <span class="var">g</span> = max concentration seen so far</div>
+<div class="alg-req"><span class="kw">Ensure:</span> one motion command per tick</div>
+<div class="alg-req"><span class="kw">Constants:</span> <span class="var">g</span><sub>on</sub> = <span class="num">0.120</span> ppm, &nbsp;<span class="var">&kappa;</span> = <span class="num">0.2</span>, &nbsp;<span class="var">N</span> = <span class="num">600</span> ticks, &nbsp;<span class="var">s</span> = <span class="num">15</span> map units, &nbsp;<span class="var">&alpha;</span> = <span class="num">45</span>&deg;, &nbsp;<span class="var">&tau;</span> = <span class="num">1</span> s</div>
+
+<div class="alg-rule-mid"></div>
+<ol class="alg-lines">
+  <li><span class="var">mode</span> &larr; <span style="font-variant:small-caps">RouteFollow</span>, &nbsp;<span class="var">g</span><sub>trig</sub> &larr; 0, &nbsp;<span class="var">g</span><sub>prev</sub> &larr; 0, &nbsp;<span class="var">g</span><sub>cur</sub> &larr; 0</li>
+  <li><span class="kw">for</span> each decision tick <span class="kw">do</span></li>
+  <li class="i1"><span class="kw">if</span> <span class="var">t</span> &minus; <span class="var">t</span><sub>sample</sub> &ge; <span class="var">&tau;</span> <span class="kw">then</span> &nbsp;<span class="var">g</span><sub>prev</sub> &larr; <span class="var">g</span><sub>cur</sub>, &nbsp;<span class="var">g</span><sub>cur</sub> &larr; <span class="var">g</span>, &nbsp;<span class="var">t</span><sub>sample</sub> &larr; <span class="var">t</span> &nbsp;&nbsp;<span class="cmt">hold two consecutive samples</span></li>
+  <li class="i1"><span class="kw">if</span> <span class="var">mode</span> = <span style="font-variant:small-caps">RouteFollow</span> <span class="kw">then</span></li>
+  <li class="i2"><span class="kw">if</span> <span class="var">g</span> &gt; <span class="var">g</span><sub>on</sub> <span class="kw">and</span> <span class="var">g</span> &gt; (1 + <span class="var">&kappa;</span>)&thinsp;<span class="var">g</span><sub>trig</sub> <span class="kw">then</span></li>
+  <li class="i3"><span class="var">mode</span> &larr; <span style="font-variant:small-caps">GasFollow</span>, &nbsp;<span class="var">c</span> &larr; <span class="var">N</span>, &nbsp;<span class="var">g</span><sub>trig</sub> &larr; <span class="var">g</span>, &nbsp;<span class="var">&phi;</span> &larr; <span class="var">&theta;</span></li>
+  <li class="i2"><span class="kw">else return</span> Algorithm 1 (route sequencer + M<span style="font-variant:small-caps">ove</span>T<span style="font-variant:small-caps">oward</span>)</li>
+  <li class="i1"><span class="kw">if</span> <span class="var">mode</span> = <span style="font-variant:small-caps">GasFollow</span> <span class="kw">then</span></li>
+  <li class="i2"><span class="var">c</span> &larr; <span class="var">c</span> &minus; 1</li>
+  <li class="i2"><span class="kw">if</span> target reached <span class="kw">and</span> <span class="var">g</span><sub>cur</sub> = <span class="var">g</span><sub>prev</sub> <span class="kw">then</span> &nbsp;&nbsp;<span class="cmt">no gain across the last two samples</span></li>
+  <li class="i3"><span class="var">&phi;</span> &larr; <span class="var">&phi;</span> &plusmn; <span class="var">&alpha;</span>, &nbsp;sign drawn uniformly &nbsp;&nbsp;<span class="cmt">the jiggle; no memory of which way worked</span></li>
+  <li class="i2"><span class="kw">if</span> no active target <span class="kw">or</span> target reached <span class="kw">then</span></li>
+  <li class="i3"><span class="var">w</span> &larr; <span class="var">p</span> + <span class="var">s</span> &middot; (cos&thinsp;<span class="var">&phi;</span>, &nbsp;sin&thinsp;<span class="var">&phi;</span>)</li>
+  <li class="i2"><span class="kw">if</span> <span class="var">c</span> &le; 0 <span class="kw">then</span> &nbsp;<span class="var">mode</span> &larr; <span style="font-variant:small-caps">RouteFollow</span>, &nbsp;<span class="var">g</span><sub>trig</sub> &larr; <span class="var">g</span> &nbsp;&nbsp;<span class="cmt">a fixed budget is the only exit</span></li>
+  <li class="i2"><span class="kw">return</span> M<span style="font-variant:small-caps">ove</span>T<span style="font-variant:small-caps">oward</span>(<span class="var">w</span>)</li>
+</ol>
+<div class="alg-rule-bottom"></div>
+
+<div class="caption"><b>Algorithm 3.</b> The naive lobster keeps a bearing while the reading keeps rising and turns <span class="num">45</span>&deg; to a random side when two consecutive samples come back equal. It has no notion of a good direction and no notion of a good place: the turn direction is redrawn every time, and the only way out of a chase is the <span class="num">600</span>-tick (<span class="num">30</span>&nbsp;s) countdown at line 14. Algorithm 4 differs from this one in exactly one module &mdash; the decision taken when a leg ends.</div>
+
+</div></body></html>

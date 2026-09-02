@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<body><div class="figure bd" style="--figure-width: 700px">
+
+<div class="fig-title">One behavior structure, one swappable module</div>
+
+<div class="bd-shared">
+<div class="bd-shared-tag">Identical in Algorithms 2, 3 and 4</div>
+<div class="bd-flow">
+
+  <div class="bd-box">
+    <div class="name">R<span style="font-variant:small-caps">oute</span>F<span style="font-variant:small-caps">ollow</span></div>
+    <div class="sub">sequence the survey route <span class="var">W</span> &mdash; Algorithm 1</div>
+  </div>
+
+  <div class="bd-stem"></div>
+  <div class="bd-edge">reading <span class="var">g</span> clears the entry test &rarr; latch heading <span class="var">&phi;</span> &larr; <span class="var">&theta;</span></div>
+  <div class="bd-stem"></div>
+  <div class="bd-arrow"></div>
+
+  <div class="bd-box">
+    <div class="name">D<span style="font-variant:small-caps">rive one leg</span></div>
+    <div class="sub">emit waypoint <span class="var">p</span> + <span class="var">s</span>&thinsp;(cos&thinsp;<span class="var">&phi;</span>, sin&thinsp;<span class="var">&phi;</span>)</div>
+  </div>
+
+  <div class="bd-stem"></div>
+  <div class="bd-edge">leg ends: waypoint reached, or the leg times out</div>
+  <div class="bd-stem"></div>
+  <div class="bd-arrow"></div>
+
+  <div class="bd-box swap">
+    <div class="name">E<span style="font-variant:small-caps">nd-of-leg decision</span></div>
+    <div class="sub">choose the next <span class="var">&phi;</span>, and decide whether to keep chasing</div>
+  </div>
+
+  <div class="bd-stem"></div>
+  <div class="bd-edge">keep chasing &rarr; drive another leg &nbsp;&nbsp;|&nbsp;&nbsp; give up &rarr; back to R<span style="font-variant:small-caps">oute</span>F<span style="font-variant:small-caps">ollow</span></div>
+  <div class="bd-stem"></div>
+  <div class="bd-arrow"></div>
+
+  <div class="bd-box">
+    <div class="name">M<span style="font-variant:small-caps">ove</span>T<span style="font-variant:small-caps">oward</span>(<span class="var">w</span>)</div>
+    <div class="sub">shared motion layer: steer, cap <span class="var">&omega;</span>, escape obstacles &mdash; Algorithm 1, lines 13&ndash;23</div>
+  </div>
+
+</div>
+</div>
+
+<div class="bd-variants">
+  <div class="bd-variant inert">
+    <div class="who">Algorithm 1<span>Route baseline</span></div>
+    Never entered. The sensor is read and logged but no entry test exists, so the robot only ever runs the route.
+  </div>
+  <div class="bd-variant">
+    <div class="who">Algorithm 2<span>Gradient follower</span></div>
+    Leaves <span class="var">&phi;</span> untouched. Every leg repeats the latched heading. The only exit is a <span class="num">400</span>-tick budget.
+  </div>
+  <div class="bd-variant">
+    <div class="who">Algorithm 3<span>Naive lobster</span></div>
+    If two consecutive samples are equal, <span class="var">&phi;</span> &larr; <span class="var">&phi;</span> &plusmn; <span class="num">45</span>&deg; with the sign redrawn each time. The only exit is a <span class="num">600</span>-tick budget.
+  </div>
+  <div class="bd-variant">
+    <div class="who">Algorithm 4<span>Smart lobster</span></div>
+    Keeps a turn direction that is working and relaxes it <span class="num">1</span>&deg; per bad leg; stores <span class="var">m</span>, the last place the reading rose, and returns there after <span class="num">10</span> fruitless casts. Exits on measured productivity, not a clock.
+  </div>
+</div>
+
+<div class="caption"><b>Fig. 3.</b> All three gas-seeking policies are the same state machine. They enter on a rising reading, drive a fixed-length leg on a held bearing <span class="var">&phi;</span>, and hand the actual steering to the motion layer of Algorithm 1; they differ only in the boxed module, which runs once per leg and answers two questions &mdash; what the next bearing should be, and whether the chase is still worth continuing. The comparison in this paper is therefore a comparison of that one module, with everything upstream and downstream held fixed. Algorithm 1 carries the same sensor but has no entry test, so it isolates how much of a run&rsquo;s closest approach is explained by the planned route alone.</div>
+
+</div></body></html>

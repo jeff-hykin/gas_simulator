@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<body><div class="figure algorithm">
+
+<div class="alg-title">Algorithm 2 &nbsp;<span class="alg-name">Gradient Follower</span></div>
+<div class="alg-rule-top"></div>
+
+<div class="alg-req"><span class="kw">Require:</span> route <span class="var">W</span>; pose <span class="var">p</span> = (<span class="var">x</span>, <span class="var">y</span>, <span class="var">&theta;</span>); ratcheted reading <span class="var">g</span> = max concentration seen so far</div>
+<div class="alg-req"><span class="kw">Ensure:</span> one motion command per tick</div>
+<div class="alg-req"><span class="kw">Constants:</span> <span class="var">g</span><sub>on</sub> = <span class="num">0.120</span> ppm, &nbsp;<span class="var">&kappa;</span> = <span class="num">0.2</span>, &nbsp;<span class="var">N</span> = <span class="num">400</span> ticks, &nbsp;<span class="var">s</span> = <span class="num">30</span> map units</div>
+
+<div class="alg-rule-mid"></div>
+<ol class="alg-lines">
+  <li><span class="var">mode</span> &larr; <span style="font-variant:small-caps">RouteFollow</span>, &nbsp;<span class="var">g</span><sub>trig</sub> &larr; 0</li>
+  <li><span class="kw">for</span> each decision tick <span class="kw">do</span></li>
+  <li class="i1"><span class="kw">if</span> <span class="var">mode</span> = <span style="font-variant:small-caps">RouteFollow</span> <span class="kw">then</span></li>
+  <li class="i2"><span class="kw">if</span> <span class="var">g</span> &gt; <span class="var">g</span><sub>on</sub> <span class="kw">and</span> <span class="var">g</span> &gt; (1 + <span class="var">&kappa;</span>)&thinsp;<span class="var">g</span><sub>trig</sub> <span class="kw">then</span> &nbsp;&nbsp;<span class="cmt">a new, higher peak</span></li>
+  <li class="i3"><span class="var">mode</span> &larr; <span style="font-variant:small-caps">GasFollow</span>, &nbsp;<span class="var">c</span> &larr; <span class="var">N</span>, &nbsp;<span class="var">g</span><sub>trig</sub> &larr; <span class="var">g</span></li>
+  <li class="i3"><span class="var">&phi;</span> &larr; <span class="var">&theta;</span> &nbsp;&nbsp;<span class="cmt">lock the heading held at the moment of detection</span></li>
+  <li class="i2"><span class="kw">else return</span> Algorithm 1 (route sequencer + M<span style="font-variant:small-caps">ove</span>T<span style="font-variant:small-caps">oward</span>)</li>
+  <li class="i1"><span class="kw">if</span> <span class="var">mode</span> = <span style="font-variant:small-caps">GasFollow</span> <span class="kw">then</span></li>
+  <li class="i2"><span class="var">c</span> &larr; <span class="var">c</span> &minus; 1</li>
+  <li class="i2"><span class="kw">if</span> no active target <span class="kw">or</span> target reached <span class="kw">then</span></li>
+  <li class="i3"><span class="var">w</span> &larr; <span class="var">p</span> + <span class="var">s</span> &middot; (cos&thinsp;<span class="var">&phi;</span>, &nbsp;sin&thinsp;<span class="var">&phi;</span>) &nbsp;&nbsp;<span class="cmt">step ahead on the same locked heading</span></li>
+  <li class="i2"><span class="kw">if</span> <span class="var">c</span> &le; 0 <span class="kw">then</span></li>
+  <li class="i3"><span class="var">mode</span> &larr; <span style="font-variant:small-caps">RouteFollow</span>, &nbsp;<span class="var">g</span><sub>trig</sub> &larr; <span class="var">g</span> &nbsp;&nbsp;<span class="cmt">re-arm above the current peak</span></li>
+  <li class="i2"><span class="kw">return</span> M<span style="font-variant:small-caps">ove</span>T<span style="font-variant:small-caps">oward</span>(<span class="var">w</span>)</li>
+</ol>
+<div class="alg-rule-bottom"></div>
+
+<div class="caption"><b>Algorithm 2.</b> On detection the robot fixes its heading and drives that bearing for <span class="num">400</span> ticks (<span class="num">20</span>&nbsp;s of simulated time), then rejoins the route. The heading is never revised while chasing: with an increasing-only sensor there is no descent to measure, so the only usable evidence is <em>that</em> the reading rose, not <em>where</em> it rose fastest. Re&#8209;entry requires a reading <span class="num">20</span>% above the last one that triggered a chase (line 4), which stops the ratcheted signal from re-firing on its own history.</div>
+
+</div></body></html>
