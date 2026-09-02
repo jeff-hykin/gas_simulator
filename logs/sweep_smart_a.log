@@ -1,0 +1,15 @@
+smart_lobster_agent: one-at-a-time sweep, 200 seeded runs per point
+
+minGasToEnter
+  minGasToEnter=0.02  median=27.8m  found=62%  dist=4697m
+  minGasToEnter=0.1  median=33.6m  found=61%  dist=4173m
+  minGasToEnter=0.3  median=41.5m  found=55%  dist=3578m
+  → spread across this parameter: 13.7m
+
+gasIncreaseThreshold
+  gasIncreaseThreshold=0.001  median=33.9m  found=64%  dist=4397m
+  gasIncreaseThreshold=0.005  median=33.6m  found=61%  dist=4173m
+  gasIncreaseThreshold=0.02  median=44.1m  found=54%  dist=4062m
+  → spread across this parameter: 10.5m
+
+Wrote /Users/jeffhykin/repos/gas_simulator/logs/sweep_smart_a.json

@@ -1,0 +1,42 @@
+Two-way + noise-free sensor. Varying sample interval (seconds).
+Intervals: 0.05, 1, 2, 5, 10, 20, 40
+20 runs x 2000s per point
+
+Agent: smart_lobster_agent
+  interval=0.05s ... minDist=40.0 +/- 44.0  median=20.5
+  interval=1s ... minDist=53.7 +/- 83.4  median=13.4
+  interval=2s ... minDist=27.7 +/- 38.4  median=13.2
+  interval=5s ... minDist=90.0 +/- 75.6  median=78.5
+  interval=10s ... minDist=91.3 +/- 79.5  median=67.3
+  interval=20s ... minDist=139.7 +/- 77.6  median=156.4
+  interval=40s ... minDist=136.5 +/- 85.3  median=156.9
+Agent: dumb_lobster_agent
+  interval=0.05s ... minDist=75.8 +/- 71.0  median=41.4
+  interval=1s ... minDist=75.9 +/- 73.1  median=47.6
+  interval=2s ... minDist=83.8 +/- 77.1  median=46.0
+  interval=5s ... minDist=118.8 +/- 79.3  median=132.8
+  interval=10s ... minDist=120.3 +/- 77.7  median=136.6
+  interval=20s ... minDist=129.0 +/- 72.5  median=146.2
+  interval=40s ... minDist=124.4 +/- 75.9  median=146.2
+Agent: gradient_agent
+  interval=0.05s ... minDist=80.8 +/- 83.7  median=49.1
+  interval=1s ... minDist=72.3 +/- 67.4  median=49.1
+  interval=2s ... minDist=93.7 +/- 78.8  median=75.4
+  interval=5s ... minDist=99.3 +/- 75.1  median=88.0
+  interval=10s ... minDist=127.2 +/- 83.5  median=137.7
+  interval=20s ... minDist=129.7 +/- 80.0  median=150.8
+  interval=40s ... minDist=126.7 +/- 85.6  median=138.8
+
+======================================================================
+SAMPLE INTERVAL (s) vs MIN DISTANCE TO GAS (mean)
+======================================================================
+interval	smart_lobster_agent	dumb_lobster_agent	gradient_agent
+0.05	40.0	75.8	80.8
+1	53.7	75.9	72.3
+2	27.7	83.8	93.7
+5	90.0	118.8	99.3
+10	91.3	120.3	127.2
+20	139.7	129.0	129.7
+40	136.5	124.4	126.7
+
+Data written to /Users/jeffhykin/repos/gas_simulator/logs/sample_rate_compare.json

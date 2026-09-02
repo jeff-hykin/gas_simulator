@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "agentName": "smart_lobster_agent",
+    "runs": 12,
+    "seconds": 2000,
+    "seed": 42,
+    "gitHash": "82247b5"
+  },
+  "results": [
+    {
+      "param": "stepDistance",
+      "points": [
+        {
+          "value": 15,
+          "minDistMedian": 9.800096163669458,
+          "foundRate": 0.75,
+          "distanceMedian": 3877.5
+        },
+        {
+          "value": 30,
+          "minDistMedian": 49.09928347162972,
+          "foundRate": 0.5,
+          "distanceMedian": 3837
+        },
+        {
+          "value": 60,
+          "minDistMedian": 50.18441165177526,
+          "foundRate": 0.5,
+          "distanceMedian": 5257.500000000001
+        }
+      ]
+    }
+  ]
+}

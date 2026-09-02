@@ -1,0 +1,35 @@
+Increasing-only (burnable) + noise-free sensor. Varying sample interval (seconds).
+Intervals: 0.05, 1, 2, 5, 10, 20, 40
+200 runs x 2000s per point
+
+Agent: smart_lobster_agent
+  interval=0.05s ... minDist=70.7 +/- 89.4  median=34.8
+  interval=1s ... minDist=81.3 +/- 82.7  median=47.5
+  interval=2s ... minDist=92.1 +/- 93.1  median=58.8
+  interval=5s ... minDist=93.3 +/- 93.6  median=60.0
+  interval=10s ... minDist=107.5 +/- 94.2  median=77.1
+  interval=20s ... minDist=118.4 +/- 96.7  median=103.7
+  interval=40s ... minDist=117.0 +/- 96.4  median=97.9
+Agent: dumb_lobster_agent
+  interval=0.05s ... minDist=80.0 +/- 91.2  median=54.3
+  interval=1s ... minDist=75.8 +/- 84.7  median=46.3
+  interval=2s ... minDist=95.8 +/- 91.0  median=62.8
+  interval=5s ... minDist=110.4 +/- 94.1  median=80.4
+  interval=10s ... minDist=120.3 +/- 98.3  median=103.2
+  interval=20s ... minDist=121.1 +/- 97.9  median=103.4
+  interval=40s ... minDist=122.4 +/- 99.2  median=104.8
+
+======================================================================
+SAMPLE INTERVAL (s) vs MIN DISTANCE TO GAS (mean)
+======================================================================
+interval	smart_lobster_agent	dumb_lobster_agent
+0.05	70.7	80.0
+1	81.3	75.8
+2	92.1	95.8
+5	93.3	110.4
+10	107.5	120.3
+20	118.4	121.1
+40	117.0	122.4
+
+Data written to /Users/jeffhykin/repos/gas_simulator/logs/burnable_sample_rate_200.json
+EXIT=0

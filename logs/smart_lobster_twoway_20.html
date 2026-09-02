@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Noise Sweep</title>
+<style>body { font-family: system-ui; display: flex; justify-content: center; padding: 2em; background: #f9fafb; }</style>
+</head><body>
+<svg width="800" height="500" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="500" fill="white" rx="8"/>
+<line x1="80" y1="430" x2="600" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="434" text-anchor="end" font-size="12" fill="#6b7280">0</text>
+<line x1="80" y1="368.3333333333333" x2="600" y2="368.3333333333333" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="372.3333333333333" text-anchor="end" font-size="12" fill="#6b7280">105</text>
+<line x1="80" y1="306.6666666666667" x2="600" y2="306.6666666666667" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="310.6666666666667" text-anchor="end" font-size="12" fill="#6b7280">210</text>
+<line x1="80" y1="245" x2="600" y2="245" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="249" text-anchor="end" font-size="12" fill="#6b7280">315</text>
+<line x1="80" y1="183.33333333333334" x2="600" y2="183.33333333333334" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="187.33333333333334" text-anchor="end" font-size="12" fill="#6b7280">420</text>
+<line x1="80" y1="121.66666666666663" x2="600" y2="121.66666666666663" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="125.66666666666663" text-anchor="end" font-size="12" fill="#6b7280">525</text>
+<line x1="80" y1="60" x2="600" y2="60" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="64" text-anchor="end" font-size="12" fill="#6b7280">630</text>
+<line x1="80" y1="60" x2="80" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="80" y="450" text-anchor="middle" font-size="12" fill="#6b7280">0</text>
+<line x1="97.33333333333333" y1="60" x2="97.33333333333333" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="97.33333333333333" y="450" text-anchor="middle" font-size="12" fill="#6b7280">0.05</text>
+<line x1="114.66666666666666" y1="60" x2="114.66666666666666" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="114.66666666666666" y="450" text-anchor="middle" font-size="12" fill="#6b7280">0.1</text>
+<line x1="132" y1="60" x2="132" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="132" y="450" text-anchor="middle" font-size="12" fill="#6b7280">0.15</text>
+<line x1="149.33333333333331" y1="60" x2="149.33333333333331" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="149.33333333333331" y="450" text-anchor="middle" font-size="12" fill="#6b7280">0.2</text>
+<line x1="184" y1="60" x2="184" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="184" y="450" text-anchor="middle" font-size="12" fill="#6b7280">0.3</text>
+<line x1="253.33333333333331" y1="60" x2="253.33333333333331" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="253.33333333333331" y="450" text-anchor="middle" font-size="12" fill="#6b7280">0.5</text>
+<line x1="340" y1="60" x2="340" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="340" y="450" text-anchor="middle" font-size="12" fill="#6b7280">0.75</text>
+<line x1="426.66666666666663" y1="60" x2="426.66666666666663" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="426.66666666666663" y="450" text-anchor="middle" font-size="12" fill="#6b7280">1</text>
+<line x1="600" y1="60" x2="600" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="600" y="450" text-anchor="middle" font-size="12" fill="#6b7280">1.5</text>
+<line x1="80" y1="60" x2="80" y2="430" stroke="#374151" stroke-width="2"/>
+<line x1="80" y1="430" x2="600" y2="430" stroke="#374151" stroke-width="2"/>
+<text x="340" y="480" text-anchor="middle" font-size="14" fill="#111827">Gas Noise Std Dev (PPM)</text>
+<text x="20" y="245" text-anchor="middle" font-size="14" fill="#111827" transform="rotate(-90, 20, 245)">Min Distance to Gas Source</text>
+<text x="340" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#111827">Sensor Noise vs Gas-Finding Accuracy</text>
+<text x="340" y="48" text-anchor="middle" font-size="12" fill="#6b7280">20 runs × 2000s, seed=42</text>
+<path d="M80,359.62275110108976 L97.33333333333333,379.15005330656794 L114.66666666666666,413.9743819952349 L132,406.83852827828935 L149.33333333333331,413.506031700314 L184,373.87734898976623 L253.33333333333331,201.49836151610853 L340,128.39112755159107 L426.66666666666663,76.15456838859018 L600,63.85112060788231 L600,430 L426.66666666666663,430 L340,416.0423317617044 L253.33333333333331,430 L184,428.110608958753 L149.33333333333331,429.28066252785993 L132,430 L114.66666666666666,430 L97.33333333333333,430 L80,430 Z" fill="#2563eb" fill-opacity="0.12" stroke="none"/>
+<path d="M80,395.45022253764955 L97.33333333333333,415.180003548279 L114.66666666666666,422.36565131340143 L132,420.4767947716293 L149.33333333333331,421.39334711408696 L184,400.9939789742596 L253.33333333333331,322.13379111189926 L340,272.2167296566478 L426.66666666666663,264.0082523942177 L600,262.3519841803312 " fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="80" cy="395.45022253764955" r="4" fill="#2563eb"/>
+<circle cx="97.33333333333333" cy="415.180003548279" r="4" fill="#2563eb"/>
+<circle cx="114.66666666666666" cy="422.36565131340143" r="4" fill="#2563eb"/>
+<circle cx="132" cy="420.4767947716293" r="4" fill="#2563eb"/>
+<circle cx="149.33333333333331" cy="421.39334711408696" r="4" fill="#2563eb"/>
+<circle cx="184" cy="400.9939789742596" r="4" fill="#2563eb"/>
+<circle cx="253.33333333333331" cy="322.13379111189926" r="4" fill="#2563eb"/>
+<circle cx="340" cy="272.2167296566478" r="4" fill="#2563eb"/>
+<circle cx="426.66666666666663" cy="264.0082523942177" r="4" fill="#2563eb"/>
+<circle cx="600" cy="262.3519841803312" r="4" fill="#2563eb"/>
+<line x1="620" y1="70" x2="640" y2="70" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="630" cy="70" r="4" fill="#2563eb"/>
+<text x="648" y="74" font-size="13" fill="#374151">smart_lobster_agent</text>
+
+</svg>
+</body></html>

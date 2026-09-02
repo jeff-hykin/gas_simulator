@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "agentName": "smart_lobster_agent",
+    "runs": 200,
+    "seconds": 2000,
+    "seed": 42,
+    "gitHash": "82247b5"
+  },
+  "results": [
+    {
+      "param": "minGasToEnter",
+      "points": [
+        {
+          "value": 0.02,
+          "minDistMedian": 27.80966271584131,
+          "foundRate": 0.62,
+          "distanceMedian": 4696.5
+        },
+        {
+          "value": 0.1,
+          "minDistMedian": 33.601295995751045,
+          "foundRate": 0.61,
+          "distanceMedian": 4173
+        },
+        {
+          "value": 0.3,
+          "minDistMedian": 41.5038129816496,
+          "foundRate": 0.55,
+          "distanceMedian": 3577.5
+        }
+      ]
+    },
+    {
+      "param": "gasIncreaseThreshold",
+      "points": [
+        {
+          "value": 0.001,
+          "minDistMedian": 33.945835919931135,
+          "foundRate": 0.635,
+          "distanceMedian": 4396.5
+        },
+        {
+          "value": 0.005,
+          "minDistMedian": 33.601295995751045,
+          "foundRate": 0.61,
+          "distanceMedian": 4173
+        },
+        {
+          "value": 0.02,
+          "minDistMedian": 44.11452993756043,
+          "foundRate": 0.54,
+          "distanceMedian": 4062
+        }
+      ]
+    }
+  ]
+}

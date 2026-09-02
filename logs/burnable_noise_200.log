@@ -1,0 +1,49 @@
+Loading 3 agents...
+Loaded 3 maps
+Noise levels: 0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1
+200 runs × 2000s per noise level
+
+Agent: baseline_agent
+  noise=0.000 ... meanDist=590.3 ± 268.5  within100=4.0%
+  noise=0.050 ... meanDist=590.1 ± 268.6  within100=4.0%
+  noise=0.100 ... meanDist=590.2 ± 268.6  within100=4.0%
+  noise=0.200 ... meanDist=590.3 ± 268.9  within100=4.0%
+  noise=0.300 ... meanDist=590.1 ± 268.6  within100=4.0%
+  noise=0.500 ... meanDist=590.3 ± 268.9  within100=4.0%
+  noise=0.750 ... meanDist=590.2 ± 268.7  within100=4.0%
+  noise=1.000 ... meanDist=590.0 ± 268.6  within100=4.0%
+Agent: dumb_lobster_agent
+  noise=0.000 ... meanDist=570.2 ± 271.9  within100=4.4%
+  noise=0.050 ... meanDist=586.8 ± 255.9  within100=2.1%
+  noise=0.100 ... meanDist=581.5 ± 258.3  within100=3.5%
+  noise=0.200 ... meanDist=587.3 ± 260.2  within100=2.7%
+  noise=0.300 ... meanDist=591.5 ± 258.3  within100=3.5%
+  noise=0.500 ... meanDist=599.8 ± 253.6  within100=2.1%
+  noise=0.750 ... meanDist=597.6 ± 264.2  within100=2.8%
+  noise=1.000 ... meanDist=607.9 ± 253.8  within100=2.5%
+Agent: smart_lobster_agent
+  noise=0.000 ... meanDist=582.8 ± 265.1  within100=3.9%
+  noise=0.050 ... meanDist=582.9 ± 253.8  within100=0.5%
+  noise=0.100 ... meanDist=594.8 ± 244.9  within100=0.6%
+  noise=0.200 ... meanDist=597.7 ± 252.0  within100=1.0%
+  noise=0.300 ... meanDist=602.7 ± 234.5  within100=0.6%
+  noise=0.500 ... meanDist=629.1 ± 233.0  within100=0.5%
+  noise=0.750 ... meanDist=665.4 ± 256.5  within100=1.1%
+  noise=1.000 ... meanDist=679.8 ± 289.9  within100=1.0%
+
+══════════════════════════════════════════════════════════════════════
+NOISE vs MIN DISTANCE TO GAS SOURCE
+══════════════════════════════════════════════════════════════════════
+noise	baseline_agent (min dist)	dumb_lobster_agent (min dist)	smart_lobster_agent (min dist)
+0.000	128.1 ± 99.7	85.7 ± 119.5	70.1 ± 94.1
+0.050	129.3 ± 99.6	103.4 ± 116.8	63.6 ± 76.3
+0.100	129.6 ± 100.0	111.7 ± 114.6	77.7 ± 95.1
+0.200	131.0 ± 105.2	109.3 ± 105.2	68.5 ± 89.7
+0.300	132.4 ± 102.0	110.2 ± 110.2	80.6 ± 114.0
+0.500	133.8 ± 100.3	115.0 ± 106.5	82.3 ± 93.3
+0.750	130.0 ± 99.7	114.2 ± 108.4	91.3 ± 100.0
+1.000	129.7 ± 101.4	122.9 ± 121.1	105.2 ± 128.4
+
+Chart written to /Users/jeffhykin/repos/gas_simulator/logs/burnable_noise_200.html
+Data written to /Users/jeffhykin/repos/gas_simulator/logs/burnable_noise_200.json
+EXIT=0
