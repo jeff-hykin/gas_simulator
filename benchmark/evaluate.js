@@ -2,7 +2,8 @@
 
 import { parse as parseYaml } from 'https://deno.land/std@0.224.0/yaml/mod.ts'
 import { parseArgs } from 'https://deno.land/std@0.224.0/cli/parse_args.ts'
-import { basename, fromFileUrl, join } from 'https://deno.land/std@0.224.0/path/mod.ts'
+import { basename, fromFileUrl, join, relative } from 'https://deno.land/std@0.224.0/path/mod.ts'
+import { bold, cyan, dim, green, red, yellow } from 'https://deno.land/std@0.224.0/fmt/colors.ts'
 import {
   createRobot,
   maxGasAt,
@@ -561,7 +562,7 @@ const METRIC_DEFS = [
     { key: 'distanceInGasFollow',   label: 'distance gas-following',    lowerIsBetter: null,  fmt: 'fixed0' },
     { key: 'finalDistanceToGas',    label: 'final distance to gas',     lowerIsBetter: true,  fmt: 'fixed1' },
     { key: 'meanDistanceToGas',     label: 'mean distance to gas',      lowerIsBetter: true,  fmt: 'fixed1' },
-    { key: 'maxGasReading',         label: 'peak gas reading (ppm)',    lowerIsBetter: false, fmt: 'fixed3' },
+    { key: 'maxGasReading',         label: 'peak gas (fraction of max)',  lowerIsBetter: false, fmt: 'fixed3' },
     { key: 'totalDistanceTraveled', label: 'total distance traveled',   lowerIsBetter: null,  fmt: 'fixed0' },
     { key: 'timeToCompleteRoute',   label: 'time to complete route',    lowerIsBetter: true,  fmt: 'timeHit' },
     { key: 'routeWaypointsHit',     label: 'route waypoints hit',       lowerIsBetter: false, fmt: 'fixed1' },
@@ -604,47 +605,36 @@ function pickWinnerLetter(means, lowerIsBetter) {
 }
 
 function printTable({ results, runs, seconds, seed }) {
-    const labelWidth = Math.max(...METRIC_DEFS.map(m => m.label.length), 'metric'.length)
-    const agentCount = results.length
-    const colHeaders = results.map((r, i) => `${String.fromCharCode(65 + i)}: ${r.name}`)
+    const visibleLength = text => text.replace(/\x1b\[[0-9;]*m/g, '').length
+    const padEnd = (text, width) => text + ' '.repeat(Math.max(0, width - visibleLength(text)))
+    const padStart = (text, width) => ' '.repeat(Math.max(0, width - visibleLength(text))) + text
+    const labelWidth = Math.max(...METRIC_DEFS.map(m => m.label.length))
+    const colHeaders = results.map((r, i) => `${String.fromCharCode(65 + i)} ${r.name}`)
     const valsByAgent = results.map(r => METRIC_DEFS.map(m => formatValue(r.agg[m.key], m.fmt)))
-    const colWidths = colHeaders.map((h, i) => {
-        const colVals = valsByAgent[i]
-        return Math.max(h.length, ...colVals.map(s => s.length))
-    })
-    const winWidth = Math.max('winner'.length, 3)
-
-    const pad = (s, n) => s + ' '.repeat(Math.max(0, n - s.length))
-    const sep = '─'.repeat(labelWidth)
-        + '─┼─' + colWidths.map(w => '─'.repeat(w)).join('─┼─')
-        + '─┼─' + '─'.repeat(winWidth)
+    const colWidths = colHeaders.map((h, i) => Math.max(h.length, ...valsByAgent[i].map(v => v.length)))
+    const rule = dim('─'.repeat(labelWidth) + '─┼─' + colWidths.map(w => '─'.repeat(w)).join('─┼─'))
 
     console.log()
-    console.log(`Evaluation: ${runs} runs × ${seconds}s virtual time (seed=${seed})`)
+    console.log(bold(`Results`) + dim(`  ${runs} runs × ${seconds}s, seed ${seed}  ·  mean ± std  ·  `) + green('best') + dim(' / ') + red('worst'))
     console.log()
-    const headerLine = [pad('metric', labelWidth), ...colHeaders.map((h, i) => pad(h, colWidths[i])), pad('winner', winWidth)].join(' │ ')
-    console.log(headerLine)
-    console.log(sep)
-    for (let mi = 0; mi < METRIC_DEFS.length; mi++) {
-        const m = METRIC_DEFS[mi]
-        const means = results.map(r => r.agg[m.key].mean)
-        const winner = pickWinnerLetter(means, m.lowerIsBetter)
-        const row = [
-            pad(m.label, labelWidth),
-            ...valsByAgent.map((vals, i) => pad(vals[mi], colWidths[i])),
-            pad(winner, winWidth),
-        ]
-        console.log(row.join(' │ '))
-    }
-    const anyCrash = results.some(r => r.agg.crashed > 0)
-    if (anyCrash) {
-        console.log()
-        results.forEach((r, i) => {
-            if (r.agg.crashed > 0) {
-                console.log(`⚠ agent ${String.fromCharCode(65 + i)} (${r.name}) crashed on ${r.agg.crashed}/${runs} runs`)
-            }
+    console.log([padEnd('', labelWidth), ...colHeaders.map((h, i) => bold(cyan(padStart(h, colWidths[i]))))].join(dim(' │ ')))
+    console.log(rule)
+    METRIC_DEFS.forEach((m, mi) => {
+        const means = results.map(r => r.agg[m.key].mean).filter(Number.isFinite)
+        const best = m.lowerIsBetter == null || means.length < 2 ? null : (m.lowerIsBetter ? Math.min : Math.max)(...means)
+        const worst = m.lowerIsBetter == null || means.length < 2 ? null : (m.lowerIsBetter ? Math.max : Math.min)(...means)
+        const cells = results.map((r, i) => {
+            const text = padStart(valsByAgent[i][mi], colWidths[i])
+            const mean = r.agg[m.key].mean
+            return mean === best ? bold(green(text)) : mean === worst ? red(text) : m.lowerIsBetter == null ? dim(text) : text
         })
-    }
+        console.log([padEnd(m.label, labelWidth), ...cells].join(dim(' │ ')))
+    })
+    results.forEach((r, i) => {
+        if (r.agg.crashed > 0) {
+            console.log(red(`⚠ ${String.fromCharCode(65 + i)} ${r.name} crashed on ${r.agg.crashed}/${runs} runs`))
+        }
+    })
     console.log()
 }
 
@@ -700,19 +690,18 @@ async function main() {
     const absPaths = positional.map(p => p.startsWith('/') ? p : join(Deno.cwd(), p))
     const urls = absPaths.map(p => new URL('file://' + p).href)
 
-    console.log(`Loading ${absPaths.length} agents...`)
     const modules = await Promise.all(urls.map(u => import(u)))
     const names = absPaths.map(p => basename(p, '.js'))
     const agentConfigs = parseSettings({ sets: args.set, modules, names })
     names.forEach((name, a) => {
         const changed = Object.entries(agentConfigs[a]).map(([k, v]) => `${k}=${v}`).join(' ')
         if (changed) {
-            console.log(`  ${name}: ${changed}`)
+            console.log(`${yellow('--set')} ${name}: ${changed}`)
         }
     })
 
     const maps = await loadMaps()
-    console.log(`Loaded ${maps.length} maps: ${maps.map(m => m.name).join(', ')}`)
+    console.log(`${bold('Benchmark')} ${dim(`${runs} runs × ${seconds}s, seed ${seed}, maps:`)} ${maps.map(m => m.name).join(', ')}`)
 
     const scenarios = generateScenarios({ maps, count: runs, seed })
 
@@ -735,14 +724,30 @@ async function main() {
         curvesFile = await Deno.open(curvesPath, { write: true, create: true, truncate: true })
     }
 
+    const isTerminal = Deno.stdout.isTerminal()
+    const encoder = new TextEncoder()
+    const writeLine = text => Deno.stdout.writeSync(encoder.encode((isTerminal ? '\r\x1b[K' : '') + text))
+    const nameWidth = Math.max(...names.map(n => n.length))
+    const padName = name => name.padEnd(nameWidth)
+    const progressBar = (done, total, width = 24) => {
+        const filled = Math.round(width * done / total)
+        return cyan('█'.repeat(filled)) + dim('░'.repeat(width - filled))
+    }
+    const runSummary = agentRuns => {
+        const distances = agentRuns.filter(r => !r.crashed).map(r => r.minDistanceToGas).sort((x, y) => x - y)
+        const median = distances.length ? distances[Math.floor(distances.length / 2)] : NaN
+        const success = distances.filter(d => d < 50).length / Math.max(1, distances.length)
+        const crashes = agentRuns.filter(r => r.crashed).length
+        return `median closest ${bold(median.toFixed(1).padStart(6))}  within 50 ${bold(`${(success * 100).toFixed(0)}%`.padStart(4))}${crashes ? red(`  ${crashes} crashed`) : ''}`
+    }
+
     const results = []
     for (let a = 0; a < modules.length; a++) {
-        const letter = String.fromCharCode(65 + a)
-        console.log(`Running ${letter}: ${names[a]}...`)
+        const label = `${bold(cyan(String.fromCharCode(65 + a)))} ${padName(names[a])}`
+        const startTime = performance.now()
         const agentRuns = []
         for (let i = 0; i < scenarios.length; i++) {
             const s = scenarios[i]
-            Deno.stdout.writeSync(new TextEncoder().encode(`  [${i + 1}/${scenarios.length}] ${s.mapName}... `))
             const r = runScenario({ agentModule: modules[a], scenario: s, config: { ...config, agentConfig: agentConfigs[a] } })
             if (config.record) {
                 await writeRunRecording({ testType: 'evaluate', agentName: names[a], runIndex: i, scenario: s, config, result: r, gitHash })
@@ -753,24 +758,27 @@ async function main() {
                 await curvesFile.write(new TextEncoder().encode(line))
             }
             agentRuns.push({ scenarioIndex: i, ...rest })
-            const summary = r.crashed
-                ? `CRASH: ${String(r.error).split('\n')[0]}\n`
-                : `minDist=${r.minDistanceToGas.toFixed(1)} route=${(r.routeCompletionFraction * 100).toFixed(0)}%${Number.isFinite(r.timeToCompleteRoute) ? ` done@${r.timeToCompleteRoute.toFixed(1)}s` : ''}\n`
-            Deno.stdout.writeSync(new TextEncoder().encode(summary))
+            if (r.crashed) {
+                writeLine(`${red('crash')} ${names[a]} run ${i} (${s.mapName}): ${String(r.error).split('\n')[0]}\n`)
+            }
+            if (isTerminal && (i % 10 == 0 || i == scenarios.length - 1)) {
+                writeLine(`${label} ${progressBar(i + 1, scenarios.length)} ${dim(`${i + 1}/${scenarios.length}`)}  ${runSummary(agentRuns)}`)
+            }
         }
+        writeLine(`${label} ${green('✓')} ${dim(`${scenarios.length} runs in ${`${((performance.now() - startTime) / 1000).toFixed(0)}s`.padStart(4)}`)}  ${runSummary(agentRuns)}\n`)
         results.push({ name: names[a], path: absPaths[a], settings: { ...modules[a].default.defaults, ...agentConfigs[a] }, runs: agentRuns, agg: aggregate(agentRuns) })
     }
 
     if (curvesFile) {
         curvesFile.close()
-        console.log(`Wrote ${curvesPath}`)
+        console.log(`${dim('wrote')} ${relative(Deno.cwd(), curvesPath)}`)
     }
 
     printTable({ results, runs, seconds, seed })
 
     const metricsPath = join(REPO_ROOT, 'results', `${args.output}.json`)
     await writeMetricsJson(metricsPath, { results, scenarios, runs, seconds, seed, config })
-    console.log(`Wrote ${metricsPath}`)
+    console.log(`${dim('wrote')} ${relative(Deno.cwd(), metricsPath)}`)
 }
 
 async function writeMetricsJson(outPath, { results, scenarios, runs, seconds, seed, config }) {

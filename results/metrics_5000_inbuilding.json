@@ -1,6 +1,6 @@
 {
   "meta": {
-    "timestamp": "2026-09-09T19:31:25.789Z",
+    "timestamp": "2026-12-10T23:12:52.839Z",
     "runs": 5000,
     "seconds": 100,
     "seed": 42,
@@ -70016,7 +70016,10 @@
   "agents": [
     {
       "name": "baseline_agent",
-      "path": "/Users/jeffhykin/repos/gas_simulator/main/agents/neo/baseline_agent.js",
+      "path": "/Users/jeffhykin/repos/gas_simulator/agents/1_route_baseline/baseline_agent.js",
+      "settings": {
+        "routeAgentConfig": {}
+      },
       "runs": [
         {
           "scenarioIndex": 0,
@@ -314551,7 +314554,13 @@
     },
     {
       "name": "gradient_agent",
-      "path": "/Users/jeffhykin/repos/gas_simulator/main/agents/neo/gradient_agent.js",
+      "path": "/Users/jeffhykin/repos/gas_simulator/agents/2_gradient_follower/gradient_agent.js",
+      "settings": {
+        "gasThreshold": 0.12,
+        "gasFollowDuration": 400,
+        "stepDistance": 30,
+        "routeAgentConfig": {}
+      },
       "runs": [
         {
           "scenarioIndex": 0,
@@ -535885,7 +535894,15 @@
     },
     {
       "name": "dumb_lobster_agent",
-      "path": "/Users/jeffhykin/repos/gas_simulator/main/agents/neo/dumb_lobster_agent.js",
+      "path": "/Users/jeffhykin/repos/gas_simulator/agents/3_naive_lobster/dumb_lobster_agent.js",
+      "settings": {
+        "gasThreshold": 0.12,
+        "gasFollowDuration": 600,
+        "sampleInterval": 1,
+        "turnAngle": 0.7853981633974483,
+        "stepDistance": 15,
+        "routeAgentConfig": {}
+      },
       "runs": [
         {
           "scenarioIndex": 0,
@@ -763910,7 +763927,20 @@
     },
     {
       "name": "smart_lobster_agent",
-      "path": "/Users/jeffhykin/repos/gas_simulator/main/agents/neo/smart_lobster_agent.js",
+      "path": "/Users/jeffhykin/repos/gas_simulator/agents/4_smart_lobster/smart_lobster_agent.js",
+      "settings": {
+        "minGasToEnter": 0.1,
+        "gasIncreaseThreshold": 0.005,
+        "turnAngle": 0.5235987755982988,
+        "stepDistance": 30,
+        "returnsAfterRandomTurns": 10,
+        "maxRandomTurns": 15,
+        "steerStep": 0.08726646259971647,
+        "steerDecrement": 0.017453292519943295,
+        "waypointTimeout": 2,
+        "minProductivity": 0.03,
+        "routeAgentConfig": {}
+      },
       "runs": [
         {
           "scenarioIndex": 0,
