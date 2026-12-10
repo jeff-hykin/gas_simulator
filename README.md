@@ -2,6 +2,8 @@
 
 A 2D gas-leak simulator for comparing how robots find a leak with a gas sensor that can only go up, and the four search agents from the paper.
 
+![The simulator: a robot leaving its survey route to chase a gas plume](docs/sim_screenshot.jpg)
+
 | dir | what |
 |---|---|
 | `sim/` | The simulator: physics, plume, sensor, the local planner, and the browser UI. |
