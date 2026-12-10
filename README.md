@@ -1,5 +1,9 @@
 Needs only [Deno](https://deno.com). Older experiments and scripts are on the `archive` branch.
 
+```sh
+curl -fsSL https://deno.land/install.sh | sh   # install Deno
+```
+
 ## Run
 
 ```sh
