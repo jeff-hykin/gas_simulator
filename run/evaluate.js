@@ -94,7 +94,10 @@ function generateScenarios({ maps, count, seed }) {
             const x = bounds.minX + rng() * (bounds.maxX - bounds.minX)
             const y = bounds.minY + rng() * (bounds.maxY - bounds.minY)
             const cand = { x, y }
-            if (isCircleInAnyObstacle(cand, 10, obstacles)) continue
+            // Sources inside buildings are allowed: real leaks happen indoors,
+            // and the robot has to localize one from the outside. The obstacle
+            // is impassable, so those runs are scored on how close the robot
+            // gets to the building rather than to the source itself.
             if (vecDistance(cand, start) < 100) continue
             gasPosition = cand
             break

@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "agentName": "smart_lobster_agent",
+    "runs": 200,
+    "seconds": 2000,
+    "seed": 42,
+    "gitHash": "76152be"
+  },
+  "results": [
+    {
+      "param": "turnAngle",
+      "points": [
+        {
+          "value": 0.39269908169872414,
+          "minDistMedian": 41.69187974003312,
+          "foundRate": 0.545,
+          "distanceMedian": 4092
+        },
+        {
+          "value": 0.5235987755982988,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "distanceMedian": 4120.5
+        },
+        {
+          "value": 0.7853981633974483,
+          "minDistMedian": 38.291848270655436,
+          "foundRate": 0.605,
+          "distanceMedian": 4147.5
+        }
+      ]
+    },
+    {
+      "param": "steerStep",
+      "points": [
+        {
+          "value": 0.03490658503988659,
+          "minDistMedian": 45.69259150940615,
+          "foundRate": 0.525,
+          "distanceMedian": 4057.5
+        },
+        {
+          "value": 0.08726646259971647,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "distanceMedian": 4120.5
+        },
+        {
+          "value": 0.2617993877991494,
+          "minDistMedian": 71.22591379645219,
+          "foundRate": 0.44,
+          "distanceMedian": 4471.5
+        }
+      ]
+    },
+    {
+      "param": "steerDecrement",
+      "points": [
+        {
+          "value": 0.008726646259971648,
+          "minDistMedian": 52.09848881027556,
+          "foundRate": 0.495,
+          "distanceMedian": 4191
+        },
+        {
+          "value": 0.017453292519943295,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "distanceMedian": 4120.5
+        },
+        {
+          "value": 0.05235987755982988,
+          "minDistMedian": 29.772539882745008,
+          "foundRate": 0.605,
+          "distanceMedian": 4030.4999999999995
+        }
+      ]
+    }
+  ]
+}

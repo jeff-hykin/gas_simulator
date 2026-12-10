@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "agentName": "dumb_lobster_agent",
+    "runs": 200,
+    "seconds": 2000,
+    "seed": 42,
+    "gitHash": "76152be"
+  },
+  "results": [
+    {
+      "param": "gasThreshold",
+      "points": [
+        {
+          "value": 0.04,
+          "minDistMedian": 61.2733854963999,
+          "foundRate": 0.44,
+          "distanceMedian": 4296
+        },
+        {
+          "value": 0.12,
+          "minDistMedian": 52.76169778157613,
+          "foundRate": 0.47,
+          "distanceMedian": 4046.999999999999
+        },
+        {
+          "value": 0.3,
+          "minDistMedian": 65.47121052724913,
+          "foundRate": 0.415,
+          "distanceMedian": 3892.4999999999995
+        }
+      ]
+    },
+    {
+      "param": "gasFollowDuration",
+      "points": [
+        {
+          "value": 200,
+          "minDistMedian": 70.14494433822281,
+          "foundRate": 0.37,
+          "distanceMedian": 3058.5
+        },
+        {
+          "value": 600,
+          "minDistMedian": 52.76169778157613,
+          "foundRate": 0.47,
+          "distanceMedian": 4046.999999999999
+        },
+        {
+          "value": 1800,
+          "minDistMedian": 46.353205556054604,
+          "foundRate": 0.52,
+          "distanceMedian": 7215
+        }
+      ]
+    },
+    {
+      "param": "stepDistance",
+      "points": [
+        {
+          "value": 15,
+          "minDistMedian": 52.76169778157613,
+          "foundRate": 0.47,
+          "distanceMedian": 4046.999999999999
+        },
+        {
+          "value": 30,
+          "minDistMedian": 64.39049647013903,
+          "foundRate": 0.43,
+          "distanceMedian": 4371
+        },
+        {
+          "value": 60,
+          "minDistMedian": 81.36259112433363,
+          "foundRate": 0.36,
+          "distanceMedian": 4578
+        }
+      ]
+    },
+    {
+      "param": "turnAngle",
+      "points": [
+        {
+          "value": 0.39269908169872414,
+          "minDistMedian": 67.78533228848835,
+          "foundRate": 0.405,
+          "distanceMedian": 4197
+        },
+        {
+          "value": 0.7853981633974483,
+          "minDistMedian": 52.76169778157613,
+          "foundRate": 0.47,
+          "distanceMedian": 4046.999999999999
+        },
+        {
+          "value": 1.5707963267948966,
+          "minDistMedian": 56.54009025397572,
+          "foundRate": 0.45,
+          "distanceMedian": 4096.5
+        }
+      ]
+    }
+  ]
+}

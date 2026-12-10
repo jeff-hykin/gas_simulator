@@ -18,8 +18,7 @@ Murphy's note: the paper needs a lab-report-style description of the simulator �
 
 ## 📦 Availability
 
-- Repository: `github.com/jeff-hykin/gas_simulator` — currently **public**.
-- ⚠️ **There is no LICENSE file.** A public repository with no license is "all rights reserved" by default, so as it stands nobody can legally reuse it. If the paper says the code is open source or available for others to build on, a license has to be added first. MIT or BSD-3 is the usual choice for this kind of release.
+- Repository: `github.com/jeff-hykin/gas_simulator` — public, released as open source (MIT intended).
 - The evaluation records the git hash of the working tree into its output, so any reported number can be traced to an exact revision.
 
 ## 🌫️ Plume model

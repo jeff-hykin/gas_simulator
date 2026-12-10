@@ -1,0 +1,352 @@
+{
+  "meta": {
+    "runs": 200,
+    "seconds": 2000,
+    "seed": 42,
+    "intervals": [
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1,
+      2
+    ],
+    "gitHash": "76152be",
+    "twoWaySensor": false,
+    "gasNoiseStdDev": 0
+  },
+  "agents": [
+    {
+      "name": "baseline_agent",
+      "data": [
+        {
+          "interval": 0.05,
+          "minDistMean": 142.99145122271275,
+          "minDistStd": 105.16156628526652,
+          "minDistMedian": 123.49378663177492,
+          "foundRate": 0.225,
+          "fractionWithin50": {
+            "mean": 0.01476525,
+            "std": 0.11874288594903276,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.1,
+          "minDistMean": 142.99145122271275,
+          "minDistStd": 105.16156628526652,
+          "minDistMedian": 123.49378663177492,
+          "foundRate": 0.225,
+          "fractionWithin50": {
+            "mean": 0.01476525,
+            "std": 0.11874288594903276,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.2,
+          "minDistMean": 142.99145122271275,
+          "minDistStd": 105.16156628526652,
+          "minDistMedian": 123.49378663177492,
+          "foundRate": 0.225,
+          "fractionWithin50": {
+            "mean": 0.01476525,
+            "std": 0.11874288594903276,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.5,
+          "minDistMean": 142.99145122271275,
+          "minDistStd": 105.16156628526652,
+          "minDistMedian": 123.49378663177492,
+          "foundRate": 0.225,
+          "fractionWithin50": {
+            "mean": 0.01476525,
+            "std": 0.11874288594903276,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 1,
+          "minDistMean": 142.99145122271275,
+          "minDistStd": 105.16156628526652,
+          "minDistMedian": 123.49378663177492,
+          "foundRate": 0.225,
+          "fractionWithin50": {
+            "mean": 0.01476525,
+            "std": 0.11874288594903276,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 2,
+          "minDistMean": 142.99145122271275,
+          "minDistStd": 105.16156628526652,
+          "minDistMedian": 123.49378663177492,
+          "foundRate": 0.225,
+          "fractionWithin50": {
+            "mean": 0.01476525,
+            "std": 0.11874288594903276,
+            "n": 200,
+            "total": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "gradient_agent",
+      "data": [
+        {
+          "interval": 0.05,
+          "minDistMean": 112.43410241359919,
+          "minDistStd": 100.31425918250687,
+          "minDistMedian": 90.36957189850503,
+          "foundRate": 0.355,
+          "fractionWithin50": {
+            "mean": 0.011139000000000003,
+            "std": 0.09581754714405669,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.1,
+          "minDistMean": 110.45197609600945,
+          "minDistStd": 99.49572672031864,
+          "minDistMedian": 81.31381364216404,
+          "foundRate": 0.365,
+          "fractionWithin50": {
+            "mean": 0.014605625000000002,
+            "std": 0.11536500642535417,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.2,
+          "minDistMean": 110.64827522848437,
+          "minDistStd": 100.12674743855267,
+          "minDistMedian": 85.39452422599159,
+          "foundRate": 0.365,
+          "fractionWithin50": {
+            "mean": 0.010808375000000002,
+            "std": 0.09497601007191371,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.5,
+          "minDistMean": 117.17290446383691,
+          "minDistStd": 101.59525275078056,
+          "minDistMedian": 91.7441912027872,
+          "foundRate": 0.32,
+          "fractionWithin50": {
+            "mean": 0.009858250000000002,
+            "std": 0.09471772123269774,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 1,
+          "minDistMean": 118.50710116580169,
+          "minDistStd": 105.61176338163433,
+          "minDistMedian": 90.92405391411057,
+          "foundRate": 0.34,
+          "fractionWithin50": {
+            "mean": 0.010878750000000001,
+            "std": 0.09592009465555758,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 2,
+          "minDistMean": 124.73783269194726,
+          "minDistStd": 106.04473066593994,
+          "minDistMedian": 96.22762510900739,
+          "foundRate": 0.305,
+          "fractionWithin50": {
+            "mean": 0.010885375,
+            "std": 0.09458397887344348,
+            "n": 200,
+            "total": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "dumb_lobster_agent",
+      "data": [
+        {
+          "interval": 0.05,
+          "minDistMean": 90.3985205078554,
+          "minDistStd": 97.12585174131469,
+          "minDistMedian": 52.76169778157613,
+          "foundRate": 0.47,
+          "fractionWithin50": {
+            "mean": 0.016335375,
+            "std": 0.11665182539753603,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.1,
+          "minDistMean": 91.88025654309736,
+          "minDistStd": 95.83892648829072,
+          "minDistMedian": 59.76987073163802,
+          "foundRate": 0.44,
+          "fractionWithin50": {
+            "mean": 0.013961750000000005,
+            "std": 0.09710290072176204,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.2,
+          "minDistMean": 87.73413526556013,
+          "minDistStd": 95.46109652126557,
+          "minDistMedian": 55.52881861119724,
+          "foundRate": 0.47,
+          "fractionWithin50": {
+            "mean": 0.007853125,
+            "std": 0.0691434067943214,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.5,
+          "minDistMean": 88.08372891360959,
+          "minDistStd": 99.47224560924542,
+          "minDistMedian": 52.11489968660034,
+          "foundRate": 0.49,
+          "fractionWithin50": {
+            "mean": 0.01650950000000001,
+            "std": 0.1144753118904335,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 1,
+          "minDistMean": 90.04079569107107,
+          "minDistStd": 102.23971199612286,
+          "minDistMedian": 46.33104070104972,
+          "foundRate": 0.505,
+          "fractionWithin50": {
+            "mean": 0.013554124999999998,
+            "std": 0.09908247737477589,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 2,
+          "minDistMean": 100.0777949327823,
+          "minDistStd": 106.44915085024843,
+          "minDistMedian": 64.45630559210953,
+          "foundRate": 0.45,
+          "fractionWithin50": {
+            "mean": 0.012584249999999998,
+            "std": 0.0973399365273743,
+            "n": 200,
+            "total": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "smart_lobster_agent",
+      "data": [
+        {
+          "interval": 0.05,
+          "minDistMean": 80.95388925580848,
+          "minDistStd": 99.92031130057424,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "fractionWithin50": {
+            "mean": 0.015309999999999992,
+            "std": 0.11612184298546818,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.1,
+          "minDistMean": 79.1670550558436,
+          "minDistStd": 94.03559570815611,
+          "minDistMedian": 45.565732012290965,
+          "foundRate": 0.53,
+          "fractionWithin50": {
+            "mean": 0.013991874999999996,
+            "std": 0.10072282739354638,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.2,
+          "minDistMean": 83.2013804397549,
+          "minDistStd": 97.46394075124361,
+          "minDistMedian": 45.15715356070764,
+          "foundRate": 0.545,
+          "fractionWithin50": {
+            "mean": 0.01969262499999999,
+            "std": 0.13157567438238826,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 0.5,
+          "minDistMean": 90.48851850333527,
+          "minDistStd": 97.20129806288986,
+          "minDistMedian": 55.68473836650122,
+          "foundRate": 0.475,
+          "fractionWithin50": {
+            "mean": 0.014783874999999997,
+            "std": 0.11517203733558572,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 1,
+          "minDistMean": 101.64819614250435,
+          "minDistStd": 102.81732536241984,
+          "minDistMedian": 65.72584262735609,
+          "foundRate": 0.395,
+          "fractionWithin50": {
+            "mean": 0.014403000000000004,
+            "std": 0.11318520095212477,
+            "n": 200,
+            "total": 200
+          }
+        },
+        {
+          "interval": 2,
+          "minDistMean": 102.11478183804306,
+          "minDistStd": 104.63646332558386,
+          "minDistMedian": 63.850714526321674,
+          "foundRate": 0.43,
+          "fractionWithin50": {
+            "mean": 0.005598999999999996,
+            "std": 0.05240136731740558,
+            "n": 200,
+            "total": 200
+          }
+        }
+      ]
+    }
+  ]
+}

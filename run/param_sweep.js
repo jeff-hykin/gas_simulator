@@ -25,6 +25,9 @@ const GRIDS = {
         maxRandomTurns: [5, 15, 30],
         minProductivity: [0.01, 0.03, 0.1],
         returnsAfterRandomTurns: [3, 10, 25],
+        turnAngle: [Math.PI / 8, Math.PI / 6, Math.PI / 4],
+        steerStep: [2 * Math.PI / 180, 5 * Math.PI / 180, 15 * Math.PI / 180],
+        steerDecrement: [0.5 * Math.PI / 180, 1 * Math.PI / 180, 3 * Math.PI / 180],
     },
     dumb_lobster_agent: {
         gasThreshold: [0.04, 0.12, 0.3],

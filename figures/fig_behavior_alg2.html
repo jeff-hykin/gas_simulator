@@ -1,0 +1,40 @@
+<link rel="stylesheet" href="style.css">
+<title>Behavior diagram — gradient follower</title>
+<div class="figure">
+  <svg class="behavior" viewBox="0 0 760 428" width="760" height="428">
+    <defs>
+      <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z"/>
+      </marker>
+      <marker id="headthick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z"/>
+      </marker>
+    </defs>
+    <text class="nt" text-anchor="middle" x="380" y="16">the ratcheted gas reading, g — the highest concentration seen so far</text>
+    <line class="ar plain" x1="380" y1="22" x2="380" y2="30"/>
+    <rect class="releaser" x="145" y="30" width="470" height="52" rx="5"/>
+    <text class="rel-tag" text-anchor="middle" x="380" y="46">RELEASER &mdash; when this behavior switches on</text>
+    <text class="rel-text" text-anchor="middle" x="380" y="64">The reading passes 0.12 ppm.</text>
+    <text class="rel-text" text-anchor="middle" x="380" y="79">g ≥ 0.12 ppm</text>
+    <rect class="bx " x="144" y="134" width="210" height="52"/><text class="bx-text" x="249" y="156.5">motor schema</text><text class="bx-text" x="249" y="171.5">drive-latched-heading</text>
+    <rect class="bx " x="406" y="134" width="210" height="52"/><text class="bx-text" x="511" y="156.5">perceptual schema</text><text class="bx-text" x="511" y="171.5">estimate-gradient</text>
+    <line class="ar plain" x1="380" y1="86" x2="380" y2="102"/>
+    <line class="ar plain" x1="249" y1="102" x2="511" y2="102"/>
+    <line class="ar " x1="249" y1="102" x2="249" y2="129" marker-end="url(#head)"/>
+    <line class="ar " x1="511" y1="102" x2="511" y2="129" marker-end="url(#head)"/>
+    <text class="nt" text-anchor="middle" x="380" y="94">both, together</text>
+    <rect class="panel" x="145" y="246" width="470" height="90"/>
+    <text class="panel-tag" x="155" y="262">behavior</text>
+    <rect class="bx si" x="159" y="272" width="168" height="46"/><text class="bx-text" x="243" y="291.5">motor SI</text><text class="bx-text" x="243" y="306.5">drive(φ̂)</text>
+    <rect class="bx si" x="433" y="272" width="168" height="46"/><text class="bx-text" x="517" y="291.5">perceptual SI</text><text class="bx-text" x="517" y="306.5">plane-fit(g₁…gₙ)</text>
+    <line class="ar thick" x1="428" y1="295" x2="334" y2="295" marker-end="url(#head)"/>
+    <text class="nt" text-anchor="middle" x="380" y="268">percept, gain</text>
+    <line class="ar " x1="249" y1="190" x2="243" y2="240" marker-end="url(#head)"/>
+    <line class="ar " x1="511" y1="190" x2="517" y2="240" marker-end="url(#head)"/>
+    <line class="ar thick" x1="243" y1="336" x2="243" y2="352" marker-end="url(#headthick)"/>
+    <text class="nt" text-anchor="middle" x="243" y="372">action, intensity</text>
+    <text class="nt" text-anchor="middle" x="243" y="388">30 m legs along φ̂, never revised</text>
+    <text class="nt" text-anchor="middle" x="380" y="416">Competing with route following: gas-follow suppresses it until a 400-tick budget expires.</text>
+  </svg>
+  <div class="caption"><b>Fig. 3b.</b> Gradient follower. The releaser is a concentration above 0.12 ppm. The perceptual schema fits a plane through the recent readings once, and the heading it produces is latched: under an increasing-only sensor the estimated slope can never turn negative, so nothing ever revises it.</div>
+</div>

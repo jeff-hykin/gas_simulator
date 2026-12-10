@@ -1,0 +1,46 @@
+<link rel="stylesheet" href="style.css">
+<title>Smart lobster</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<div class="figure">
+  <pre class="mermaid">flowchart LR
+    classDef st fill:#fff,stroke:#000,stroke-width:1.6px,color:#000
+    classDef q fill:#fff,stroke:#000,stroke-width:1px,color:#000
+    classDef dot fill:#000,stroke:#000
+    S(( )):::dot --&gt; RF["Route following"]:::st
+    RF --&gt;|"0.10 ppm&lt;br&gt;and rising"| SU["Surging&lt;br&gt;drive 30 m at a time"]:::st
+    SU --&gt; Q1{"new record&lt;br&gt;reading?"}:::q
+    Q1 --&gt;|yes| SU
+    Q1 --&gt;|no| SW["Sweeping sideways&lt;br&gt;narrowing 1° each time"]:::st
+    SW --&gt; Q2{"10 sweeps,&lt;br&gt;no record?"}:::q
+    Q2 --&gt;|no| SW
+    Q2 --&gt;|yes| RE["Returning to the&lt;br&gt;stored position"]:::st
+    RE --&gt;|"resume from there"| SU
+    SW -.-&gt;|"15 sweeps, or the record rises&lt;br&gt;slower than 0.03 per second"| RF
+    linkStyle 9 stroke:#000,stroke-dasharray: 5 4</pre>
+  <div class="caption"><b>Fig. 3d.</b> Smart lobster. Losing the scent is a state here rather than a timer. Sweeping sideways and, failing that, returning to the last position that set a record is what supplies the "getting colder" signal a burnable sensor cannot report. Its entry test differs from the other two: 0.10 ppm and still rising, against 0.12 ppm and 20% above the last chase. The productivity test also applies while surging, not only during recovery.</div>
+</div>
+<script>
+// Styled after the figures in Murphy, "Introduction to AI Robotics": black on
+// white, serif throughout, hairline rules, no fills. Nothing decorative.
+mermaid.initialize({
+  startOnLoad: true,
+  securityLevel: 'loose',
+  theme: 'base',
+  fontFamily: '"Times New Roman", Times, serif',
+  flowchart: { curve: 'step', nodeSpacing: 58, rankSpacing: 96, useMaxWidth: false, padding: 14 },
+  themeVariables: {
+    primaryColor: '#ffffff',
+    primaryTextColor: '#000000',
+    primaryBorderColor: '#000000',
+    lineColor: '#000000',
+    noteBkgColor: '#ffffff',
+    noteTextColor: '#000000',
+    noteBorderColor: '#000000',
+    fontSize: '16px',
+    labelBackgroundColor: '#ffffff',
+    compositeBackground: '#ffffff',
+    compositeBorder: '#000000',
+    altBackground: '#ffffff',
+  },
+})
+</script>

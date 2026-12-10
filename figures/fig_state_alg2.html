@@ -1,0 +1,41 @@
+<link rel="stylesheet" href="style.css">
+<title>Gradient follower</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<div class="figure">
+  <pre class="mermaid">flowchart LR
+    classDef st fill:#fff,stroke:#000,stroke-width:1.6px,color:#000
+    classDef q fill:#fff,stroke:#000,stroke-width:1px,color:#000
+    classDef dot fill:#000,stroke:#000
+    S(( )):::dot --&gt; RF["Route following"]:::st
+    RF --&gt;|"0.12 ppm, and 20%&lt;br&gt;above the last chase"| CL["Climbing&lt;br&gt;drive 30 m, heading fixed"]:::st
+    CL --&gt; Q{"20 s of&lt;br&gt;climbing?"}:::q
+    Q --&gt;|no| CL
+    Q -.-&gt;|yes| RF
+    linkStyle 4 stroke:#000,stroke-dasharray: 5 4</pre>
+  <div class="caption"><b>Fig. 3b.</b> Gradient follower. The heading is fitted once, on entry, and never revised: with an increasing-only sensor the estimated slope can never turn negative, so no later reading can contradict the direction the robot committed to. Only the timer ends the climb. Its entry test is the same as the naive lobster's.</div>
+</div>
+<script>
+// Styled after the figures in Murphy, "Introduction to AI Robotics": black on
+// white, serif throughout, hairline rules, no fills. Nothing decorative.
+mermaid.initialize({
+  startOnLoad: true,
+  securityLevel: 'loose',
+  theme: 'base',
+  fontFamily: '"Times New Roman", Times, serif',
+  flowchart: { curve: 'step', nodeSpacing: 58, rankSpacing: 96, useMaxWidth: false, padding: 14 },
+  themeVariables: {
+    primaryColor: '#ffffff',
+    primaryTextColor: '#000000',
+    primaryBorderColor: '#000000',
+    lineColor: '#000000',
+    noteBkgColor: '#ffffff',
+    noteTextColor: '#000000',
+    noteBorderColor: '#000000',
+    fontSize: '16px',
+    labelBackgroundColor: '#ffffff',
+    compositeBackground: '#ffffff',
+    compositeBorder: '#000000',
+    altBackground: '#ffffff',
+  },
+})
+</script>

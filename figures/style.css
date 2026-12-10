@@ -276,3 +276,144 @@ svg.map { display: block; width: 100%; height: auto; background: var(--paper); }
     padding-bottom: 4px;
 }
 .bd-variant .who span { display: block; font-weight: 400; font-size: 10.5px; color: var(--ink-faint); }
+
+/* ── Schema-theory behavior diagrams (Murphy, Fig. 3.11 notation) ── */
+
+svg.behavior { display: block; width: 100%; height: auto; }
+
+svg.behavior .bx {
+    fill: var(--paper);
+    stroke: var(--rule);
+    stroke-width: 1.6;
+}
+svg.behavior .bx.si {
+    stroke-dasharray: 5 3;
+    stroke-width: 1.3;
+}
+svg.behavior .bx-text {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: bold;
+    text-anchor: middle;
+    fill: var(--ink);
+}
+svg.behavior .panel {
+    fill: var(--panel);
+    stroke: none;
+}
+svg.behavior .panel-tag {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: bold;
+    fill: var(--ink-soft);
+}
+svg.behavior .ar {
+    stroke: var(--rule);
+    stroke-width: 1.4;
+    fill: none;
+}
+svg.behavior .ar.thick { stroke-width: 2.6; }
+svg.behavior .ar.plain { marker-end: none; }
+svg.behavior marker path { fill: var(--rule); }
+svg.behavior .nt {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: bold;
+    fill: var(--ink);
+}
+
+svg.behavior .releaser {
+    fill: var(--panel);
+    stroke: var(--rule);
+    stroke-width: 1.3;
+    stroke-dasharray: 4 3;
+}
+svg.behavior .rel-tag {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    fill: var(--ink-soft);
+}
+svg.behavior .rel-text {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: bold;
+    fill: var(--ink);
+}
+
+svg.behavior .junction { fill: var(--rule); stroke: none; }
+svg.behavior .edge-label {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: bold;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+/* Mermaid state diagrams: keep them inside the figure column and let the
+   labels breathe. Mermaid inlines its own colours from themeVariables. */
+.figure pre.mermaid { margin: 0 0 14px; text-align: center; background: none; }
+.figure pre.mermaid svg { max-width: 100%; height: auto; }
+.figure pre.mermaid .edgeLabel { font-size: 12.5px; }
+
+/* Mermaid, styled after the book's figures: black on white, serif, hairlines,
+   no fills. Mermaid inlines some of this from themeVariables; the rest is here. */
+.figure pre.mermaid .node rect,
+.figure pre.mermaid .node circle,
+.figure pre.mermaid .node polygon {
+    stroke-width: 1px !important;
+    fill: #fff !important;
+    rx: 3px;
+}
+.figure pre.mermaid .nodeLabel {
+    font-family: var(--serif) !important;
+    font-weight: 400;
+    font-size: 16px;
+    fill: #000 !important;
+    color: #000 !important;
+}
+.figure pre.mermaid .edgeLabel {
+    font-family: var(--serif) !important;
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.3;
+    fill: #000 !important;
+    color: #000 !important;
+}
+.figure pre.mermaid .edgeLabel .labelBkg,
+.figure pre.mermaid .edgeLabel rect { fill: #fff !important; }
+.figure pre.mermaid .edgeLabel foreignObject > div { padding: 0 3px; }
+.figure pre.mermaid .edgePath path,
+.figure pre.mermaid .transition { stroke: #000 !important; stroke-width: 1px !important; }
+.figure pre.mermaid .edgePath marker path,
+.figure pre.mermaid marker path { fill: #000 !important; stroke: #000 !important; }
+/* Composite states: a plain ruled box with its name on top, as in the book. */
+.figure pre.mermaid .cluster rect,
+.figure pre.mermaid .statediagram-cluster rect {
+    fill: #fff !important;
+    stroke: #000 !important;
+    stroke-width: 1px !important;
+}
+.figure pre.mermaid .statediagram-cluster .cluster-label .nodeLabel,
+.figure pre.mermaid .cluster-label .nodeLabel { font-style: italic; }
+/* Notes: the book sets them off with a rule, not a tint. */
+.figure pre.mermaid .note rect {
+    fill: #fff !important;
+    stroke: #000 !important;
+    stroke-width: 1px !important;
+    stroke-dasharray: none;
+}
+.figure pre.mermaid .noteText,
+.figure pre.mermaid .note .nodeLabel {
+    font-family: var(--serif) !important;
+    font-size: 14px;
+    font-weight: 400;
+    fill: #000 !important;
+}
+/* Start and end markers stay solid black, as drawn in the book. */
+.figure pre.mermaid .statediagram-state .start-state,
+.figure pre.mermaid circle.state-start { fill: #000 !important; stroke: #000 !important; }

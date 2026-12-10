@@ -13,8 +13,8 @@ import { TextLineStream } from 'https://deno.land/std@0.224.0/streams/mod.ts'
 
 const REPO_ROOT = dirname(dirname(fromFileUrl(import.meta.url)))
 const FIG_DIR = join(REPO_ROOT, 'figures')
-const METRICS = join(REPO_ROOT, 'logs/metrics_5000.json')
-const CURVES = join(REPO_ROOT, 'logs/metrics_5000_curves.jsonl')
+const METRICS = join(REPO_ROOT, 'logs/metrics_5000_inbuilding.json')
+const CURVES = join(REPO_ROOT, 'logs/metrics_5000_inbuilding_curves.jsonl')
 
 // The map both figures are drawn on. It is the only one of the three with no
 // photographic backdrop, so obstacles and dots stay legible in print.

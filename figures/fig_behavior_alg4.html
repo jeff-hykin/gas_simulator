@@ -1,0 +1,54 @@
+<link rel="stylesheet" href="style.css">
+<title>Behavior diagram — smart lobster</title>
+<div class="figure">
+  <svg class="behavior" viewBox="0 0 760 476" width="760" height="476">
+    <defs>
+      <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z"/>
+      </marker>
+      <marker id="headthick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z"/>
+      </marker>
+    </defs>
+    <text class="nt" text-anchor="middle" x="380" y="16">the ratcheted gas reading, g — the highest concentration seen so far</text>
+    <line class="ar plain" x1="380" y1="22" x2="380" y2="30"/>
+    <rect class="releaser" x="145" y="30" width="470" height="52" rx="5"/>
+    <text class="rel-tag" text-anchor="middle" x="380" y="46">RELEASER &mdash; when this behavior switches on</text>
+    <text class="rel-text" text-anchor="middle" x="380" y="64">The reading is above 0.10 ppm AND has risen since</text>
+    <text class="rel-text" text-anchor="middle" x="380" y="79">the previous sample by more than 0.005 ppm.</text>
+    <rect class="bx " x="144" y="134" width="210" height="52"/><text class="bx-text" x="249" y="156.5">motor schema</text><text class="bx-text" x="249" y="171.5">surge / cast / return</text>
+    <rect class="bx " x="406" y="134" width="210" height="52"/><text class="bx-text" x="511" y="156.5">perceptual schema</text><text class="bx-text" x="511" y="171.5">detect-rise, mark-best</text>
+    <line class="ar plain" x1="380" y1="86" x2="380" y2="102"/>
+    <line class="ar plain" x1="249" y1="102" x2="511" y2="102"/>
+    <line class="ar " x1="249" y1="102" x2="249" y2="129" marker-end="url(#head)"/>
+    <line class="ar " x1="511" y1="102" x2="511" y2="129" marker-end="url(#head)"/>
+    <text class="nt" text-anchor="middle" x="380" y="94">both, together</text>
+    <rect class="panel" x="12" y="294" width="356" height="90"/>
+    <text class="panel-tag" x="22" y="310">behavior</text>
+    <rect class="bx si" x="26" y="320" width="144" height="46"/><text class="bx-text" x="98" y="339.5">motor SI</text><text class="bx-text" x="98" y="354.5">surge, turn ±5°</text>
+    <rect class="bx si" x="210" y="320" width="144" height="46"/><text class="bx-text" x="282" y="339.5">perceptual SI</text><text class="bx-text" x="282" y="354.5">rise(g)</text>
+    <line class="ar thick" x1="205" y1="343" x2="177" y2="343" marker-end="url(#head)"/>
+    <text class="nt" text-anchor="middle" x="190" y="316">percept, gain</text>
+    <line class="ar thick" x1="98" y1="384" x2="98" y2="400" marker-end="url(#headthick)"/>
+    <text class="nt" text-anchor="middle" x="150" y="420">action, intensity</text>
+    <text class="nt" text-anchor="middle" x="150" y="436">30 m legs, turn relaxes 1° per bad leg</text>
+    <rect class="panel" x="392" y="294" width="356" height="90"/>
+    <text class="panel-tag" x="402" y="310">behavior</text>
+    <rect class="bx si" x="406" y="320" width="144" height="46"/><text class="bx-text" x="478" y="339.5">motor SI</text><text class="bx-text" x="478" y="354.5">cast ±30°, goto m</text>
+    <rect class="bx si" x="590" y="320" width="144" height="46"/><text class="bx-text" x="662" y="339.5">perceptual SI</text><text class="bx-text" x="662" y="354.5">lostScentPos m</text>
+    <line class="ar thick" x1="585" y1="343" x2="557" y2="343" marker-end="url(#head)"/>
+    <text class="nt" text-anchor="middle" x="570" y="316">percept, gain</text>
+    <line class="ar thick" x1="478" y1="384" x2="478" y2="400" marker-end="url(#headthick)"/>
+    <text class="nt" text-anchor="middle" x="478" y="420">action, intensity</text>
+    <text class="nt" text-anchor="middle" x="478" y="436">after 10 casts, drive back to m</text>
+    <line class="ar " x1="249" y1="190" x2="374" y2="216" marker-end="url(#head)"/>
+    <line class="ar " x1="511" y1="190" x2="386" y2="216" marker-end="url(#head)"/>
+    <circle class="junction" cx="380" cy="220" r="5"/>
+    <line class="ar " x1="380" y1="225" x2="190" y2="288" marker-end="url(#head)"/>
+    <text class="edge-label" text-anchor="middle" x="285" y="250.5">while the reading is still rising</text>
+    <line class="ar " x1="380" y1="225" x2="570" y2="288" marker-end="url(#head)"/>
+    <text class="edge-label" text-anchor="middle" x="475" y="250.5">once it stops rising</text>
+    <text class="nt" text-anchor="middle" x="380" y="464">Exits on measured productivity — peak gained per second below 0.03 — rather than on a clock.</text>
+  </svg>
+  <div class="caption"><b>Fig. 3d.</b> Smart lobster. Two behaviors share one releaser. Surge runs while the reading climbs, narrowing its turn; when it stops climbing the same percept activates recover, which casts and then drives back to lostScentPos — a pose the agent stored itself. Supplying that “getting colder” signal internally is the one addition that separates this from the naive lobster.</div>
+</div>
