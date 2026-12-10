@@ -14,12 +14,15 @@ function gasToColor(t) {
     return '#' + [r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')
 }
 
-function create({
-    gasThreshold = 0.120,
-    gasFollowDuration = 400,  // ticks to stay in gasFollow once engaged
-    stepDistance = 30,
-    routeAgentConfig = {},
-} = {}) {
+const defaults = {
+    gasThreshold: 0.120,
+    gasFollowDuration: 400,  // ticks to stay in gasFollow once engaged
+    stepDistance: 30,
+    routeAgentConfig: {},
+}
+
+function create(overrides = {}) {
+    const { gasThreshold, gasFollowDuration, stepDistance, routeAgentConfig } = { ...defaults, ...overrides }
     const routeAgent = simpleRouteAgent.create(routeAgentConfig)
 
     const initialArg = {
@@ -175,4 +178,4 @@ function create({
     return { initialArg, info, update }
 }
 
-export default { info, create }
+export default { info, defaults, create }

@@ -5,7 +5,12 @@ const info = {
     outputs: ["targetWaypoint", "logJson"],
 }
 
-function create({ routeAgentConfig = {} } = {}) {
+const defaults = {
+    routeAgentConfig: {},
+}
+
+function create(overrides = {}) {
+    const { routeAgentConfig } = { ...defaults, ...overrides }
     const routeAgent = simpleRouteAgent.create(routeAgentConfig)
 
     const initialArg = {
@@ -54,4 +59,4 @@ function create({ routeAgentConfig = {} } = {}) {
     return { initialArg, info, update }
 }
 
-export default { info, create }
+export default { info, defaults, create }

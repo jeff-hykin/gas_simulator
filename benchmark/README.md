@@ -35,5 +35,14 @@ Later flags win, so this is a quick 20-run check that does not overwrite the pap
 ./run/benchmark --runs 20 --output quick
 ```
 
+Change an agent's settings with `--set` (repeatable). Each agent lists its settings in the `defaults` object at the top of its file:
+
+```sh
+# every agent that has stepDistance gets 30; only naive lobster gets a 30° turn
+./run/benchmark --output same_step --set stepDistance=30 --set dumb_lobster_agent.turnAngle=30deg
+```
+
+A value ending in `deg` is converted to radians. A misspelled setting is an error, not ignored. Each agent's full settings are saved in the output JSON under `settings`.
+
 Any agent file works too: `deno run -A benchmark/evaluate.js my_agent.js other_agent.js --runs 100`.
 Add `--record` to save every run to `results/recordings/`.

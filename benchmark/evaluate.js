@@ -648,17 +648,49 @@ function printTable({ results, runs, seconds, seed }) {
     console.log()
 }
 
+// Turn each `--set [agent.]param=value` into per-agent create() overrides.
+// Without an agent prefix the value goes to every agent that has that param.
+// A value ending in "deg" is converted to radians (e.g. turnAngle=30deg).
+function parseSettings({ sets, modules, names }) {
+    const agentConfigs = names.map(() => ({}))
+    for (const set of sets ?? []) {
+        const match = String(set).match(/^(?:([\w-]+)\.)?(\w+)=(.+)$/)
+        if (!match) {
+            throw new Error(`--set ${set}: expected [agent.]param=value`)
+        }
+        const [, agentName, param, rawValue] = match
+        const value = rawValue.endsWith('deg') ? Number(rawValue.slice(0, -3)) * Math.PI / 180 : Number(rawValue)
+        if (!Number.isFinite(value)) {
+            throw new Error(`--set ${set}: ${rawValue} is not a number`)
+        }
+        if (agentName && !names.includes(agentName)) {
+            throw new Error(`--set ${set}: no agent named ${agentName} (have: ${names.join(', ')})`)
+        }
+        const targets = names.map((name, a) => a).filter(a => !agentName || names[a] == agentName)
+        const accepting = targets.filter(a => typeof modules[a].default.defaults?.[param] == 'number')
+        if (accepting.length == 0) {
+            const known = targets.map(a => `${names[a]}: ${Object.keys(modules[a].default.defaults ?? {}).filter(k => typeof modules[a].default.defaults[k] == 'number').join(', ')}`)
+            throw new Error(`--set ${set}: no agent has a numeric setting "${param}"\n  ${known.join('\n  ')}`)
+        }
+        for (const a of accepting) {
+            agentConfigs[a][param] = value
+        }
+    }
+    return agentConfigs
+}
+
 // ── Main ────────────────────────────────────────────────────────────
 async function main() {
     const args = parseArgs(Deno.args, {
-        string: ['seed', 'runs', 'seconds', 'output'],
+        string: ['seed', 'runs', 'seconds', 'output', 'set'],
+        collect: ['set'],
         boolean: ['verbose', 'record', 'curves'],
         alias: { v: 'verbose' },
         default: { runs: '20', seconds: '100', seed: '42', output: 'metrics' },
     })
     const positional = args._.map(String)
     if (positional.length < 2) {
-        console.error('Usage: deno run -A benchmark/evaluate.js <agent1.js> <agent2.js> [agent3.js ...] [--runs 20] [--seconds 100] [--seed 42] [--verbose]')
+        console.error('Usage: deno run -A benchmark/evaluate.js <agent1.js> <agent2.js> [agent3.js ...] [--runs 20] [--seconds 100] [--seed 42] [--set [agent.]param=value ...] [--verbose]')
         Deno.exit(1)
     }
     const runs = parseInt(args.runs, 10)
@@ -671,6 +703,13 @@ async function main() {
     console.log(`Loading ${absPaths.length} agents...`)
     const modules = await Promise.all(urls.map(u => import(u)))
     const names = absPaths.map(p => basename(p, '.js'))
+    const agentConfigs = parseSettings({ sets: args.set, modules, names })
+    names.forEach((name, a) => {
+        const changed = Object.entries(agentConfigs[a]).map(([k, v]) => `${k}=${v}`).join(' ')
+        if (changed) {
+            console.log(`  ${name}: ${changed}`)
+        }
+    })
 
     const maps = await loadMaps()
     console.log(`Loaded ${maps.length} maps: ${maps.map(m => m.name).join(', ')}`)
@@ -704,7 +743,7 @@ async function main() {
         for (let i = 0; i < scenarios.length; i++) {
             const s = scenarios[i]
             Deno.stdout.writeSync(new TextEncoder().encode(`  [${i + 1}/${scenarios.length}] ${s.mapName}... `))
-            const r = runScenario({ agentModule: modules[a], scenario: s, config })
+            const r = runScenario({ agentModule: modules[a], scenario: s, config: { ...config, agentConfig: agentConfigs[a] } })
             if (config.record) {
                 await writeRunRecording({ testType: 'evaluate', agentName: names[a], runIndex: i, scenario: s, config, result: r, gitHash })
             }
@@ -719,7 +758,7 @@ async function main() {
                 : `minDist=${r.minDistanceToGas.toFixed(1)} route=${(r.routeCompletionFraction * 100).toFixed(0)}%${Number.isFinite(r.timeToCompleteRoute) ? ` done@${r.timeToCompleteRoute.toFixed(1)}s` : ''}\n`
             Deno.stdout.writeSync(new TextEncoder().encode(summary))
         }
-        results.push({ name: names[a], path: absPaths[a], runs: agentRuns, agg: aggregate(agentRuns) })
+        results.push({ name: names[a], path: absPaths[a], settings: { ...modules[a].default.defaults, ...agentConfigs[a] }, runs: agentRuns, agg: aggregate(agentRuns) })
     }
 
     if (curvesFile) {
@@ -747,6 +786,7 @@ async function writeMetricsJson(outPath, { results, scenarios, runs, seconds, se
     const agentsJson = results.map(r => ({
         name: r.name,
         path: r.path,
+        settings: r.settings,
         runs: r.runs.map(run => {
             // Drop bulky error stack; keep short summary if present
             const { error, ...rest } = run

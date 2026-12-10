@@ -4,11 +4,14 @@ const info = {
     inputs: ["position", "routeUpdate", "waypointReached"],
     outputs: ["targetWaypoint", "logJson"],
 }
-function create({
-    minProgress = 10,   // units/sec below which the waypoint is skipped
-    gracePeriod = 0.5,  // seconds before the progress check kicks in
-    minTicksPerWaypoint = 40, // minimum ticks before advancing to next waypoint
-} = {}) {
+const defaults = {
+    minProgress: 10,   // units/sec below which the waypoint is skipped
+    gracePeriod: 0.5,  // seconds before the progress check kicks in
+    minTicksPerWaypoint: 40, // minimum ticks before advancing to next waypoint
+}
+
+function create(overrides = {}) {
+    const { minProgress, gracePeriod, minTicksPerWaypoint } = { ...defaults, ...overrides }
     const initialArg = {
         updated: {},
         state: {
@@ -121,4 +124,4 @@ function create({
     return { initialArg, info, update }
 }
 
-export default { info, create }
+export default { info, defaults, create }

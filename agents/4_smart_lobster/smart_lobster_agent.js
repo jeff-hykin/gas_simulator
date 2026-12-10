@@ -19,19 +19,22 @@ function gasToColor(t) {
     return '#' + [r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')
 }
 
-function create({
-    minGasToEnter = 0.1,          // minimum gas PPM to even consider entering gasFollow
-    gasIncreaseThreshold = 0.005, // switch to gasFollow when current - prev > this
-    turnAngle = Math.PI / 6,
-    stepDistance = 30,
-    returnsAfterRandomTurns = 10, // return to lost-scent position after this many consecutive random turns
-    maxRandomTurns = 15,          // exit gasFollow after this many consecutive random turns (including post-return)
-    steerStep = DEG5,             // initial steering bias when things are improving
-    steerDecrement = DEG1,        // how much to reduce steer toward 0 when things get worse
-    waypointTimeout = 2,         // seconds before giving up on a waypoint (e.g. stuck on building)
-    minProductivity = 0.03,      // exit gasFollow if productivity drops below this (productivity=average rate of gas increase while searching for gas)
-    routeAgentConfig = {},
-} = {}) {
+const defaults = {
+    minGasToEnter: 0.1,          // minimum gas reading (fraction of peak) to even consider entering gasFollow
+    gasIncreaseThreshold: 0.005, // switch to gasFollow when current - prev > this
+    turnAngle: Math.PI / 6,
+    stepDistance: 30,
+    returnsAfterRandomTurns: 10, // return to lost-scent position after this many consecutive random turns
+    maxRandomTurns: 15,          // exit gasFollow after this many consecutive random turns (including post-return)
+    steerStep: DEG5,             // initial steering bias when things are improving
+    steerDecrement: DEG1,        // how much to reduce steer toward 0 when things get worse
+    waypointTimeout: 2,         // seconds before giving up on a waypoint (e.g. stuck on building)
+    minProductivity: 0.03,      // exit gasFollow if productivity drops below this (productivity=average rate of gas increase while searching for gas)
+    routeAgentConfig: {},
+}
+
+function create(overrides = {}) {
+    const { minGasToEnter, gasIncreaseThreshold, turnAngle, stepDistance, returnsAfterRandomTurns, maxRandomTurns, steerStep, steerDecrement, waypointTimeout, minProductivity, routeAgentConfig } = { ...defaults, ...overrides }
     const routeAgent = simpleRouteAgent.create(routeAgentConfig)
 
     const initialArg = {
@@ -374,4 +377,4 @@ function create({
     return { initialArg, info, update }
 }
 
-export default { info, create }
+export default { info, defaults, create }
