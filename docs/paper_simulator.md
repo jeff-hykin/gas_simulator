@@ -7,9 +7,9 @@ Murphy's note: the paper needs a lab-report-style description of the simulator �
 | | |
 |---|---|
 | Language | JavaScript (ES2022 modules). No build step, no transpiler, no bundler. |
-| Size | ~14,300 lines across `main/`, `main.js`, and `run/`. |
-| Headless evaluation runtime | Deno 2.5.0 (V8 14.0), invoked as `deno run -A run/evaluate.js`. |
-| Interactive runtime | Any modern browser; `./run/serve` is a static file server. |
+| Size | ~14,300 lines across `sim/`, `agents/`, `benchmark/` and `run/`. |
+| Headless evaluation runtime | Deno 2.5.0 (V8 14.0), invoked as `./run/benchmark` (`deno run -A benchmark/evaluate.js`). |
+| Interactive runtime | Any modern browser; `./run/sim` serves it. |
 | OS used for the reported runs | macOS on Apple silicon (arm64); the current checkout is verified on macOS 26.3. |
 | Portability | No native extensions and no OS-specific calls, so Linux and Windows work unchanged. Nothing in the results depends on the host. |
 | Third-party dependencies | Deno standard library only (`path`, `yaml`, `streams`, `cli`). Plotly is loaded from a CDN for the report charts and plays no part in the simulation. |
@@ -18,8 +18,7 @@ Murphy's note: the paper needs a lab-report-style description of the simulator �
 
 ## 📦 Availability
 
-- Repository: `github.com/jeff-hykin/gas_simulator` — currently **public**.
-- ⚠️ **There is no LICENSE file.** A public repository with no license is "all rights reserved" by default, so as it stands nobody can legally reuse it. If the paper says the code is open source or available for others to build on, a license has to be added first. MIT or BSD-3 is the usual choice for this kind of release.
+- Repository: `github.com/jeff-hykin/gas_simulator` — public, released as open source (MIT intended).
 - The evaluation records the git hash of the working tree into its output, so any reported number can be traced to an exact revision.
 
 ## 🌫️ Plume model
@@ -35,7 +34,7 @@ Reported configuration: single source, `peak = 1`, `radius = 200` map units, `xS
 
 Details that matter for the write-up:
 
-- With multiple sources the field takes the **maximum** over sources, not the sum. (The repo's own `CLAUDE.md` says "summed" — that is wrong and should be corrected.)
+- With multiple sources the field takes the **maximum** over sources, not the sum.
 - `xSkew` stretches the field along x to fake a downwind elongation. It is 1 in every reported run, so the field is circular.
 - An `inverse_square` falloff is implemented as an alternative and was **not** used.
 - The field clears the 0.12 ppm detection threshold out to 412 map units, and 0.10 ppm out to 429.

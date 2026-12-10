@@ -12,7 +12,8 @@
 
 import { parseArgs } from 'https://deno.land/std@0.224.0/cli/parse_args.ts'
 import { fromFileUrl, join } from 'https://deno.land/std@0.224.0/path/mod.ts'
-import { loadMaps, generateScenarios, runScenario, getGitHash } from './evaluate.js'
+import { existsSync } from 'https://deno.land/std@0.224.0/fs/mod.ts'
+import { loadMaps, generateScenarios, runScenario, getGitHash } from '../benchmark/evaluate.js'
 
 const REPO_ROOT = fromFileUrl(new URL('..', import.meta.url))
 
@@ -25,6 +26,9 @@ const GRIDS = {
         maxRandomTurns: [5, 15, 30],
         minProductivity: [0.01, 0.03, 0.1],
         returnsAfterRandomTurns: [3, 10, 25],
+        turnAngle: [Math.PI / 8, Math.PI / 6, Math.PI / 4],
+        steerStep: [2 * Math.PI / 180, 5 * Math.PI / 180, 15 * Math.PI / 180],
+        steerDecrement: [0.5 * Math.PI / 180, 1 * Math.PI / 180, 3 * Math.PI / 180],
     },
     dumb_lobster_agent: {
         gasThreshold: [0.04, 0.12, 0.3],
@@ -51,7 +55,9 @@ const seconds = parseFloat(args.seconds)
 const seed = parseInt(args.seed, 10)
 const paramNames = args.only ? args.only.split(',') : Object.keys(grid)
 
-const agentModule = await import(new URL('file://' + join(REPO_ROOT, 'main/agents/neo', `${agentName}.js`)).href)
+const agentDir = [...Deno.readDirSync(join(REPO_ROOT, 'agents'))].find(e => e.isDirectory && existsSync(join(REPO_ROOT, 'agents', e.name, `${agentName}.js`)))
+if (!agentDir) throw new Error(`No agents/*/${agentName}.js`)
+const agentModule = await import(new URL('file://' + join(REPO_ROOT, 'agents', agentDir.name, `${agentName}.js`)).href)
 const maps = await loadMaps()
 const scenarios = generateScenarios({ maps, count: runs, seed })
 const gitHash = await getGitHash()
@@ -102,8 +108,8 @@ for (const paramName of paramNames) {
     results.push({ param: paramName, points })
 }
 
-await Deno.mkdir(join(REPO_ROOT, 'logs'), { recursive: true })
+await Deno.mkdir(join(REPO_ROOT, 'results'), { recursive: true })
 const outputName = args.output || `param_sweep_${agentName}${args.only ? '_' + args.only : ''}`
-const path = join(REPO_ROOT, 'logs', `${outputName}.json`)
+const path = join(REPO_ROOT, 'results', `${outputName}.json`)
 await Deno.writeTextFile(path, JSON.stringify({ meta: { agentName, runs, seconds, seed, gitHash }, results }, null, 2))
 console.log(`Wrote ${path}`)

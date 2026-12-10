@@ -1,0 +1,43 @@
+<link rel="stylesheet" href="style.css">
+<title>Naive lobster</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<div class="figure">
+  <pre class="mermaid">flowchart LR
+    classDef st fill:#fff,stroke:#000,stroke-width:1.6px,color:#000
+    classDef q fill:#fff,stroke:#000,stroke-width:1px,color:#000
+    classDef dot fill:#000,stroke:#000
+    S(( )):::dot --&gt; RF["Route following"]:::st
+    RF --&gt;|"0.12 ppm, and 20%&lt;br&gt;above the last chase"| DS["Chasing&lt;br&gt;drive 15 m at a time"]:::st
+    DS --&gt; Q1{"reading&lt;br&gt;moved?"}:::q
+    Q1 --&gt;|yes| DS
+    Q1 --&gt;|no| RT["Turn 45°&lt;br&gt;left or right"]:::st
+    RT --&gt;|"drive on"| DS
+    RT -.-&gt;|"30 s of chasing"| RF
+    linkStyle 6 stroke:#000,stroke-dasharray: 5 4</pre>
+  <div class="caption"><b>Fig. 3c.</b> Naive lobster. It does react to losing the scent: when the ratcheted reading stops moving it turns 45° one way or the other and carries on. What it never does is remember where the reading was highest, so a wrong turn cannot be undone. Only the timer ends the chase.</div>
+</div>
+<script>
+// Styled after the figures in Murphy, "Introduction to AI Robotics": black on
+// white, serif throughout, hairline rules, no fills. Nothing decorative.
+mermaid.initialize({
+  startOnLoad: true,
+  securityLevel: 'loose',
+  theme: 'base',
+  fontFamily: '"Times New Roman", Times, serif',
+  flowchart: { curve: 'step', nodeSpacing: 58, rankSpacing: 96, useMaxWidth: false, padding: 14 },
+  themeVariables: {
+    primaryColor: '#ffffff',
+    primaryTextColor: '#000000',
+    primaryBorderColor: '#000000',
+    lineColor: '#000000',
+    noteBkgColor: '#ffffff',
+    noteTextColor: '#000000',
+    noteBorderColor: '#000000',
+    fontSize: '16px',
+    labelBackgroundColor: '#ffffff',
+    compositeBackground: '#ffffff',
+    compositeBorder: '#000000',
+    altBackground: '#ffffff',
+  },
+})
+</script>

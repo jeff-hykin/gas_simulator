@@ -627,9 +627,12 @@ proofshot-artifacts/
 #
 # Run recordings (large per-tick data)
 #
-logs/recordings/
+results/recordings/
 
 #
 # Per-run metric curves (large)
 #
-logs/*_curves.jsonl
+results/*_curves.jsonl
+
+# Local leftovers from before the 2026-12-10 cleanup
+logs/

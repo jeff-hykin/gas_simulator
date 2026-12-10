@@ -10,14 +10,14 @@
 
 import { parseArgs } from 'https://deno.land/std@0.224.0/cli/parse_args.ts'
 import { basename, fromFileUrl, join } from 'https://deno.land/std@0.224.0/path/mod.ts'
-import { loadMaps, generateScenarios, runScenario, aggregate, getGitHash } from './evaluate.js'
+import { loadMaps, generateScenarios, runScenario, aggregate, getGitHash } from '../benchmark/evaluate.js'
 
 const REPO_ROOT = fromFileUrl(new URL('..', import.meta.url))
 
 const DEFAULT_AGENTS = [
-    'main/agents/neo/smart_lobster_agent.js',
-    'main/agents/neo/dumb_lobster_agent.js',
-    'main/agents/neo/gradient_agent.js',
+    'agents/4_smart_lobster/smart_lobster_agent.js',
+    'agents/3_naive_lobster/dumb_lobster_agent.js',
+    'agents/2_gradient_follower/gradient_agent.js',
 ]
 const DEFAULT_INTERVALS = [0.05, 1, 2, 5, 10, 20, 40]
 
@@ -93,8 +93,8 @@ async function main() {
         console.log(row.join('\t'))
     }
 
-    await Deno.mkdir(join(REPO_ROOT, 'logs'), { recursive: true })
-    const jsonPath = join(REPO_ROOT, 'logs', `${args.output}.json`)
+    await Deno.mkdir(join(REPO_ROOT, 'results'), { recursive: true })
+    const jsonPath = join(REPO_ROOT, 'results', `${args.output}.json`)
     await Deno.writeTextFile(jsonPath, JSON.stringify({ meta: { runs, seconds, seed, intervals, gitHash, twoWaySensor, gasNoiseStdDev: 0 }, agents: allResults }, null, 2))
     console.log(`\nData written to ${jsonPath}`)
 }

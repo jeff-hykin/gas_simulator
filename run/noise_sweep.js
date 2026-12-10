@@ -2,7 +2,7 @@
 
 import { parseArgs } from 'https://deno.land/std@0.224.0/cli/parse_args.ts'
 import { basename, fromFileUrl, join } from 'https://deno.land/std@0.224.0/path/mod.ts'
-import { loadMaps, generateScenarios, runScenario, aggregate, mean, stddev, getGitHash, writeRunRecording } from './evaluate.js'
+import { loadMaps, generateScenarios, runScenario, aggregate, mean, stddev, getGitHash, writeRunRecording } from '../benchmark/evaluate.js'
 
 const REPO_ROOT = fromFileUrl(new URL('..', import.meta.url))
 
@@ -147,13 +147,13 @@ async function main() {
     }
 
     // Generate HTML chart
-    const htmlPath = join(REPO_ROOT, 'logs', `${args.output}.html`)
-    await Deno.mkdir(join(REPO_ROOT, 'logs'), { recursive: true })
+    const htmlPath = join(REPO_ROOT, 'results', `${args.output}.html`)
+    await Deno.mkdir(join(REPO_ROOT, 'results'), { recursive: true })
     await Deno.writeTextFile(htmlPath, generateHtml(allResults, noiseLevels, { runs, seconds, seed }))
     console.log(`\nChart written to ${htmlPath}`)
 
     // Also write raw JSON
-    const jsonPath = join(REPO_ROOT, 'logs', `${args.output}.json`)
+    const jsonPath = join(REPO_ROOT, 'results', `${args.output}.json`)
     await Deno.writeTextFile(jsonPath, JSON.stringify({ meta: { runs, seconds, seed, noiseLevels }, agents: allResults }, null, 2))
     console.log(`Data written to ${jsonPath}`)
 }

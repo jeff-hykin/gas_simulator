@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# The default benchmark: the four paper agents, 5,000 runs of 100 s, seed 42.
+# Writes results/metrics_5000_inbuilding.json (+ _curves.jsonl). Later flags win,
+# e.g. ./run/benchmark --runs 20 --output quick
+cd "$(dirname "$0")/.."
+exec deno run -A benchmark/evaluate.js \
+    agents/1_route_baseline/baseline_agent.js \
+    agents/2_gradient_follower/gradient_agent.js \
+    agents/3_naive_lobster/dumb_lobster_agent.js \
+    agents/4_smart_lobster/smart_lobster_agent.js \
+    --runs 5000 --seconds 100 --seed 42 --curves --output metrics_5000_inbuilding "$@"

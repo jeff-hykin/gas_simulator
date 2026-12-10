@@ -12,9 +12,9 @@ import { parse as parseYaml } from 'https://deno.land/std@0.224.0/yaml/mod.ts'
 import { TextLineStream } from 'https://deno.land/std@0.224.0/streams/mod.ts'
 
 const REPO_ROOT = dirname(dirname(fromFileUrl(import.meta.url)))
-const FIG_DIR = join(REPO_ROOT, 'figures')
-const METRICS = join(REPO_ROOT, 'logs/metrics_5000.json')
-const CURVES = join(REPO_ROOT, 'logs/metrics_5000_curves.jsonl')
+const FIG_DIR = join(REPO_ROOT, 'docs', 'figures')
+const METRICS = join(REPO_ROOT, 'results/metrics_5000_inbuilding.json')
+const CURVES = join(REPO_ROOT, 'results/metrics_5000_inbuilding_curves.jsonl')
 
 // The map both figures are drawn on. It is the only one of the three with no
 // photographic backdrop, so obstacles and dots stay legible in print.
@@ -132,7 +132,7 @@ ${bodyHtml}
 
 // ── Load shared inputs ──────────────────────────────────────────────
 
-const mapData = parseYaml(await Deno.readTextFile(join(REPO_ROOT, 'maps', MAP_NAME)))
+const mapData = parseYaml(await Deno.readTextFile(join(REPO_ROOT, 'benchmark', 'maps', MAP_NAME)))
 const bounds = computeBounds(mapData)
 const obstacles = mapData.obstacles || []
 const start = (() => {
@@ -170,7 +170,7 @@ ${svg}
     <div class="item"><span class="swatch" style="background: var(--obstacle-fill); border: 1px solid var(--obstacle-line)"></span>Obstacle</div>
     <div class="item"><span class="swatch" style="background: none; border: 1px solid var(--hairline)"></span>Sampling region (map bounding box)</div>
 </div>
-<div class="caption"><b>Fig. 1.</b> Every leak location used on this map across the ${metrics.meta.runs.toLocaleString()}-run evaluation, plotted at once. Each run places one source, drawn uniformly at random over the map&rsquo;s bounding box and rejected if it falls inside an obstacle or within <span class="num">${MIN_LEAK_DISTANCE_FROM_START}</span> map units of the start pose; the two rejection rules are visible as the empty obstacle footprints and the empty dashed disc. The robot always starts from the same pose, so the source position and the initial heading are the only quantities that vary between runs on a given map. ${scenariosOnMap.length.toLocaleString()} of the ${metrics.meta.runs.toLocaleString()} runs fell on this map; the other two maps are sampled the same way.</div>`
+<div class="caption"><b>Fig. 1.</b> Every leak location used on this map across the ${metrics.meta.runs.toLocaleString()}-run evaluation, plotted at once. Each run places one source, drawn uniformly at random over the map&rsquo;s bounding box and rejected only if it falls within <span class="num">${MIN_LEAK_DISTANCE_FROM_START}</span> map units of the start pose (the empty dashed disc). Sources may sit inside buildings, as real leaks do; those runs are scored on how close the robot gets to the building. The robot always starts from the same pose, so the source position and the initial heading are the only quantities that vary between runs on a given map. ${scenariosOnMap.length.toLocaleString()} of the ${metrics.meta.runs.toLocaleString()} runs fell on this map; the other two maps are sampled the same way.</div>`
 
     await Deno.writeTextFile(join(FIG_DIR, 'fig_leak_scatter.html'), page('Leak locations', body, 620))
     console.log(`fig_leak_scatter.html      ${scenariosOnMap.length} leak positions`)

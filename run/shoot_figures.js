@@ -12,10 +12,12 @@
 import { dirname, fromFileUrl, join, basename } from 'https://deno.land/std@0.224.0/path/mod.ts'
 
 const REPO_ROOT = dirname(dirname(fromFileUrl(import.meta.url)))
-const FIG_DIR = join(REPO_ROOT, 'figures')
+const FIG_DIR = join(REPO_ROOT, 'docs', 'figures')
 const OUT_DIR = join(FIG_DIR, 'png')
 const PORT = 9333
-const CHROMIUM = Deno.env.get('CHROMIUM_PATH') ?? '/Applications/Chromium.app/Contents/MacOS/Chromium'
+// Chrome, not Chromium: on Chrome 148's Chromium build Page.captureScreenshot
+// never returns, so the run hangs with no output. Override with CHROMIUM_PATH.
+const CHROMIUM = Deno.env.get('CHROMIUM_PATH') ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 async function waitForDevtools(timeoutMs = 15000) {
     const deadline = Date.now() + timeoutMs
@@ -49,10 +51,19 @@ function cdpClient(wsUrl) {
     return {
         ready,
         close: () => socket.close(),
+        // A CDP call that never answers used to hang the whole run with no
+        // output. Fail loudly and name the method instead.
         send(method, params = {}, sessionId) {
             const id = nextId++
             return new Promise((resolve, reject) => {
-                pending.set(id, { resolve, reject })
+                const timer = setTimeout(() => {
+                    pending.delete(id)
+                    reject(new Error(`CDP timeout after 20s: ${method}`))
+                }, 20000)
+                pending.set(id, {
+                    resolve: v => { clearTimeout(timer); resolve(v) },
+                    reject: e => { clearTimeout(timer); reject(e) },
+                })
                 socket.send(JSON.stringify({ id, method, params, sessionId }))
             })
         },
@@ -90,9 +101,16 @@ async function shoot(client, htmlPath, outPath) {
     })
     const clip = { ...result.value, scale: 2 }
 
-    const shot = await send('Page.captureScreenshot', {
-        format: 'png', clip, captureBeyondViewport: true,
+    // captureBeyondViewport hangs on Chrome 148 headless. Resize the viewport to
+    // the measured figure instead, so the whole thing is on screen and an
+    // ordinary clipped capture is enough.
+    await send('Emulation.setDeviceMetricsOverride', {
+        width: Math.ceil(clip.x + clip.width) + 20,
+        height: Math.ceil(clip.y + clip.height) + 20,
+        deviceScaleFactor: 2,
+        mobile: false,
     })
+    const shot = await send('Page.captureScreenshot', { format: 'png', clip })
     await Deno.writeFile(outPath, Uint8Array.from(atob(shot.data), c => c.charCodeAt(0)))
     await client.send('Target.closeTarget', { targetId })
     return clip

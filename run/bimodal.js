@@ -11,7 +11,7 @@ import { join } from 'https://deno.land/std@0.224.0/path/mod.ts'
 
 const args = parseArgs(Deno.args, {
     string: ['metrics', 'output', 'found'],
-    default: { metrics: 'logs/metrics.json', output: 'logs/bimodal', found: '50' },
+    default: { metrics: 'results/metrics_5000_inbuilding.json', output: 'results/bimodal_5000_inbuilding', found: '50' },
 })
 const foundThreshold = parseFloat(args.found)
 

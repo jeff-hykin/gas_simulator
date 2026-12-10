@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# Serves the repo and prints the simulator's URL (default port 8765).
+cd "$(dirname "$0")/.."
+port="${1:-8765}"
+echo "Simulator: http://localhost:$port/sim/"
+exec deno run -A https://deno.land/std@0.224.0/http/file_server.ts --port "$port" --quiet

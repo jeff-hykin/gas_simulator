@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "agentName": "smart_lobster_agent",
+    "runs": 200,
+    "seconds": 2000,
+    "seed": 42,
+    "gitHash": "76152be"
+  },
+  "results": [
+    {
+      "param": "minGasToEnter",
+      "points": [
+        {
+          "value": 0.02,
+          "minDistMedian": 40.60731961557016,
+          "foundRate": 0.545,
+          "distanceMedian": 4539
+        },
+        {
+          "value": 0.1,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "distanceMedian": 4120.5
+        },
+        {
+          "value": 0.3,
+          "minDistMedian": 49.82348875943718,
+          "foundRate": 0.5,
+          "distanceMedian": 3447
+        }
+      ]
+    },
+    {
+      "param": "gasIncreaseThreshold",
+      "points": [
+        {
+          "value": 0.001,
+          "minDistMedian": 40.07120716999447,
+          "foundRate": 0.555,
+          "distanceMedian": 4255.5
+        },
+        {
+          "value": 0.005,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "distanceMedian": 4120.5
+        },
+        {
+          "value": 0.02,
+          "minDistMedian": 45.999234730497335,
+          "foundRate": 0.52,
+          "distanceMedian": 4071
+        }
+      ]
+    },
+    {
+      "param": "stepDistance",
+      "points": [
+        {
+          "value": 15,
+          "minDistMedian": 40.55325158320505,
+          "foundRate": 0.53,
+          "distanceMedian": 3800.9999999999995
+        },
+        {
+          "value": 30,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "distanceMedian": 4120.5
+        },
+        {
+          "value": 60,
+          "minDistMedian": 71.08842435310956,
+          "foundRate": 0.425,
+          "distanceMedian": 4356
+        }
+      ]
+    },
+    {
+      "param": "maxRandomTurns",
+      "points": [
+        {
+          "value": 5,
+          "minDistMedian": 57.98902514095167,
+          "foundRate": 0.45,
+          "distanceMedian": 3655.5
+        },
+        {
+          "value": 15,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "distanceMedian": 4120.5
+        },
+        {
+          "value": 30,
+          "minDistMedian": 40.572001949608236,
+          "foundRate": 0.565,
+          "distanceMedian": 4189.5
+        }
+      ]
+    },
+    {
+      "param": "minProductivity",
+      "points": [
+        {
+          "value": 0.01,
+          "minDistMedian": 32.55241389774343,
+          "foundRate": 0.615,
+          "distanceMedian": 5464.5
+        },
+        {
+          "value": 0.03,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "distanceMedian": 4120.5
+        },
+        {
+          "value": 0.1,
+          "minDistMedian": 65.34598827188134,
+          "foundRate": 0.43,
+          "distanceMedian": 3265.5
+        }
+      ]
+    },
+    {
+      "param": "returnsAfterRandomTurns",
+      "points": [
+        {
+          "value": 3,
+          "minDistMedian": 33.29557325991327,
+          "foundRate": 0.6,
+          "distanceMedian": 4101
+        },
+        {
+          "value": 10,
+          "minDistMedian": 41.91644705860051,
+          "foundRate": 0.565,
+          "distanceMedian": 4120.5
+        },
+        {
+          "value": 25,
+          "minDistMedian": 53.25816062660311,
+          "foundRate": 0.48,
+          "distanceMedian": 3984
+        }
+      ]
+    }
+  ]
+}
