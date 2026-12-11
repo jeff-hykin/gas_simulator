@@ -25,7 +25,7 @@ It takes about 4 minutes. The results are deterministic: the same seed and code 
 - **Success**: closest approach under 50 units.
 - Also: engagement (did it ever chase gas), distance travelled, route completion, and time to first come within 50 units.
 
-`run/paper_numbers.js` turns the output into `results/paper_numbers.md`, with confidence intervals.
+`run/paper_numbers.js` turns the output into `results/paper_numbers.md`, with confidence intervals. `run/report.js` turns it into `results/report.html`, an interactive chart page (`--input results/<name>.json` for any other run).
 
 ## Other options
 

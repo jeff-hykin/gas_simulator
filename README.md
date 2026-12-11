@@ -10,6 +10,7 @@ curl -fsSL https://deno.land/install.sh | sh   # install Deno
 ./run/sim          # the interactive simulator, at http://localhost:8765/sim/
 ./run/benchmark    # the default 5,000-run benchmark -> results/
 deno run -A run/paper_numbers.js   # results -> results/paper_numbers.md
+deno run -A run/report.js          # results -> results/report.html (charts)
 deno run -A run/paper_figures.js && deno run -A run/shoot_figures.js   # data figures -> docs/figures/png/
 ```
 
